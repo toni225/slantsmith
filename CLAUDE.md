@@ -16,8 +16,9 @@ Read first: `PRODUCT.md` (users, purpose, principles), `DESIGN.md` (visual rules
 ```bash
 pip install wordfreq      # only to rebuild the model
 npm run build:model       # tools/build_word_model.py -> src/assets/model/en-us/
-pip install g2p_en        # only to regenerate tools/data/estimated.dict (rare; ~6 min)
-python3 tools/estimate_pronunciations.py
+pip install torch --index-url https://download.pytorch.org/whl/cu130   # only to regenerate tools/data/estimated.dict (rare)
+python3 tools/train_g2p.py                 # our letter-to-sound model -> tools/data/g2p/model.pt (gitignored); ~9 min on the laptop GPU, ~2.5 h on CPU
+python3 tools/estimate_pronunciations.py   # ~2 min
 npm test                  # node --test on test/*.test.ts (rhyme set, speed, explicit filter, dropped-g)
 ```
 
@@ -27,7 +28,7 @@ npm test                  # node --test on test/*.test.ts (rhyme set, speed, exp
 - `src/assets/model/en-us/` generated: lexicon.txt, phones.bin (1 length byte + 1 byte per sound: low 6 bits sound id, high 2 bits stress), meta.bin (bit 6 = estimated pronunciation, bit 4 = explicit, bit 5 = function word, bits 0-3 = noun/verb/adjective/adverb bitmask), commonness.bin (zipf*32), manifest.json. `.gitattributes` keeps these byte-exact (a CRLF lexicon matches no words).
 - Vocabulary (262,631 words, 2026-11-11) = every dictionary word (ENABLE, public domain, fetched on demand to `tools/data/enable/`, sha256-pinned; plus WordNet lemmas) + every wordfreq word CMU can pronounce. No word cap and no size cap (the 2 MB NFR-02 limit was lifted 2026-11-10; the build and CI just report the size).
 - `tools/data/custom.dict`: words added by hand (CMU format, header explains). They win over CMU and the estimates, count as real (not estimated), and are bases for built words. `load_custom()` in `build_word_model.py` rejects bad sounds or a word with no stressed vowel. Edit it, then `npm run build:model`.
-- `tools/estimate_pronunciations.py` -> `tools/data/estimated.dict` (committed): pronunciations for dictionary words CMU lacks. Built from known words first (walk+ing, un+broken, heart+strings; shortest-first so an inflection uses its base), g2p_en for the rest. Its self-check rebuilds CMU's own words and asserts >=90% keep CMU's rhyme (91.6% now).
+- `tools/estimate_pronunciations.py` -> `tools/data/estimated.dict` (committed): pronunciations for dictionary words CMU lacks. Built from known words first (walk+ing, un+broken, heart+strings; shortest-first so an inflection uses its base), our own model (`tools/train_g2p.py`) for the rest. Its self-check rebuilds CMU's own words and asserts >=90% keep CMU's rhyme (91.6% now).
 - `src/engines/model.ts` (decode: `wordTypes()`, `isFunctionWord()`), `src/engines/rhyme.ts` (RhymeEngine: rhymes(), phrase())
 - `tools/data/wordnet/` Open English WordNet LMF XML, fetched on demand by `build_word_model.py` (gitignored, like wordfreq's own data; not shipped)
 - `test/` rhyme and grammar test sets (CSV) + tests
@@ -309,3 +310,16 @@ Six features asked for, built one phase at a time so each can be tested: (1) han
 - `Dictionary` lives in `src/engines/thesaurus.ts` next to `Thesaurus` and shares its base-form finder (engines cannot import each other at runtime). Tested in `test/thesaurus.test.ts`.
 - The manifest's sha256 for the .gz is of the unzipped text: local Python uses zlib-ng, CI uses zlib, so the .gz bytes differ by machine. CI's byte-identical diff skips `*.gz`; the manifest still catches any content change.
 - `shortcut: no example sentences (+500 KB gzipped); add WordNet's <Example>s if writers want them.` Multi-word phrases, slang and names have no definitions.
+
+## Our own sound guesser (2026-12-03)
+
+- `tools/train_g2p.py` trains a small transformer (5.6M weights, letters in, ARPAbet with stress out) on CMU + custom.dict, holding out 1 word in 20. It replaces g2p_en in `estimate_pronunciations.py` for the ~49,600 words nothing else can build. Weights are gitignored; `estimated.dict` stays the committed result.
+- Graded on rhyme part: British spellings (the fair test, neither model saw them) **82.3%** vs g2p_en 48.3%; held-out CMU 78.5% vs g2p_en 75.9% (g2p_en saw those words). Syllable count right 97%. The look-alike-endings fix adds only +0.2 on top now, still applied (1,114 words).
+- 39,645 estimated words changed rhyme; a spot check is mostly fixes (schizophrenes, prelapsarian, antiderivative), a few look worse (charpais). Rhyme-set misses identical before and after; 5 words dropped (no vowel predicted). 262,632 words.
+- GPU: the laptop's RTX A4000 works with torch's cu130 wheel, no admin needed (17 s an epoch vs 300 s on CPU). Training saves a checkpoint each epoch and resumes from it (a CPU run was killed at ~2 h).
+- `shortcut: greedy decoding, no beam search; add a beam if a few points matter.`
+
+## Slant rhymes for long rhyme parts (2026-12-03)
+
+- Words stressed early (WON-der-ful, BEAU-ti-ful, MEM-o-ry) had 0 slant rhymes: `rhymes()` skipped slant whenever the rhyme part had more than one syllable. Now `multiSlant()` in `src/engines/rhyme.ts` gives them `assonance` rhymes: same stressed vowel, same syllable count, same last syllable (`shape()`, indexed in `byShape`), ranked by sounds matching from the end, then commonness. wonderful -> refundable, colorful, multiple, functional; beautiful -> suitable, usual, musical. Tested in `test/rhyme.test.ts`.
+- Loose by design: unstressed vowels all count as "uh", so memory -> every, century, philadelphia.

@@ -103,3 +103,11 @@ test('phrase tab: phrases ending in a rhyme, most common first, never ending on 
   assert.ok(!p.some((x) => x.endsWith(' hold')));
   assert.ok(engine.rhymes('heart').phrases.some((x) => x.word.endsWith(' art') || x.word.endsWith(' start')));
 });
+
+test('long rhyme parts get slant rhymes: same stressed vowel, beat count and last syllable', () => {
+  const w = engine.rhymes('wonderful').slant.map((x) => x.word);
+  assert.ok(w.includes('colorful'), w.slice(0, 10).join(', '));
+  assert.ok(engine.rhymes('beautiful').slant.some((x) => x.word === 'musical'));
+  assert.ok(!engine.rhymes('beautiful').slant.some((x) => x.word === 'dutiful')); // a perfect rhyme, not slant
+  assert.ok(w.indexOf('colorful') < w.indexOf('cultural')); // more sounds matching from the end rank higher
+});

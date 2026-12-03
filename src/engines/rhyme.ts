@@ -42,6 +42,7 @@ export class RhymeEngine {
   private byKey = new Map<string, number[]>();
   private byVowel = new Map<string, number[]>();
   private byTail = new Map<string, number[]>();
+  private byShape = new Map<string, number[]>(); // multi-syllable rhyme parts by shape(), for their slant rhymes
   private suffixKeys?: Map<string, Map<string, number>>;
   private m: Model;
   private phraseList: string[];
@@ -58,7 +59,7 @@ export class RhymeEngine {
       if (!s.multi) {
         push(this.byVowel, s.vowel, id);
         if (s.tail.length) push(this.byTail, s.tail.join(' '), id);
-      }
+      } else push(this.byShape, shape(s), id);
     });
     phrases.forEach((p, i) => {
       const ids = p.split(' ').map((w) => m.ids.get(w));
@@ -104,7 +105,7 @@ export class RhymeEngine {
     }
     const base = part ?? s;
     const phrases = this.phrases(part ? [s, part] : [s], word, hideExplicit);
-    return { word, estimated: id === undefined || this.m.isEstimated(id), perfect, slant: base.multi ? [] : this.slant(base, keep), phrases };
+    return { word, estimated: id === undefined || this.m.isEstimated(id), perfect, slant: base.multi ? this.multiSlant(base, keep) : this.slant(base, keep), phrases };
   }
 
   // Rhymes for each stressed content word of a phrase; the UI combines them.
@@ -155,6 +156,24 @@ export class RhymeEngine {
       .map(({ rank, ...r }) => r);
   }
 
+  // Long rhyme parts (WON-der-ful) rarely have a perfect rhyme. Slant: same stressed vowel, same syllable count,
+  // same last syllable (colorful, musical); more sounds matching from the end rank higher.
+  private multiSlant(s: Split, keep: (c: number) => boolean): Rhyme[] {
+    const k = key(s), end = s.tail.slice(lastVowel(s.tail));
+    return (this.byShape.get(shape(s)) ?? [])
+      .filter((c) => keep(c) && key(this.splits[c]) !== k)
+      .map((c) => {
+        const t = this.splits[c].tail;
+        let same = 0;
+        for (let i = 1; i <= s.tail.length; i++) same += +(s.tail[s.tail.length - i] === t[t.length - i]);
+        const score = Math.round(100 - 40 * (1 - same / s.tail.length));
+        return { c, score, rank: score + (40 * this.m.commonness[c]) / 255 };
+      })
+      .sort((a, b) => b.rank - a.rank)
+      .slice(0, MAX)
+      .map(({ c, score }) => ({ word: this.m.words[c], type: 'assonance' as const, score, why: `Same ${say(s.vowel)} vowel and beat count, ends in ${end.map(say).join('')}` }));
+  }
+
   // shortcut: guesses the rhyme part from the longest spelling ending shared with known words; real letter-to-sound rules if testers find it weak.
   private estimate(word: string): Split | undefined {
     if (!this.suffixKeys) {
@@ -189,6 +208,9 @@ const SMALL = new Set('a an the to of in on at for and or but my your his her it
 // Spelling ending plus whether a vowel letter comes before it, so "ham" does not borrow from "team".
 function ending(w: string, n: number) { return w.slice(-n) + (/[aeiouy]/.test(w[w.length - n - 1] ?? '') ? '+v' : '+c'); }
 function key(s: Split) { return s.vowel + ' ' + s.tail.join(' '); }
+function lastVowel(tail: string[]) { return tail.map(isVowel).lastIndexOf(true); }
+// Stressed vowel, syllable count, last syllable: wonderful and colorful share "AH 3 AH L".
+function shape(s: Split) { return `${s.vowel} ${s.tail.filter(isVowel).length} ${s.tail.slice(lastVowel(s.tail)).join(' ')}`; }
 function push(m: Map<string, number[]>, k: string, v: number) { (m.get(k) ?? m.set(k, []).get(k)!).push(v); }
 
 // Same rules as the 300-item test set generator, so tests and engine agree.
