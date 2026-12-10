@@ -46,6 +46,8 @@ export class RhymeEngine {
   private suffixKeys?: Map<string, Map<string, number>>;
   private m: Model;
   private phraseList: string[];
+  /** Sounds for a word the lexicon lacks (src/engines/g2p.ts); the worker sets it once that model has loaded. */
+  guess?: (word: string) => string[];
   private phraseWords: number[][] = []; // word ids of each phrase
   private byPhraseKey = new Map<string, number[]>(); // rhyme key of a phrase's last word -> phrases, most common first
 
@@ -70,8 +72,21 @@ export class RhymeEngine {
   }
 
   private split(p: Uint8Array): Split {
-    const sym = Array.from(p, (b) => this.m.sounds[b & 63]);
-    const stress = Array.from(p, (b) => b >> 6);
+    return this.splitSounds(...this.sounds(p));
+  }
+
+  // [sounds, stresses] of a lexicon word, or of our model's guess for a word it lacks.
+  private sounds(p: Uint8Array): [string[], number[]] {
+    return [Array.from(p, (b) => this.m.sounds[b & 63]), Array.from(p, (b) => b >> 6)];
+  }
+
+  private guessed(word: string): [string[], number[]] | undefined {
+    const ph = this.guess?.(word);
+    if (!ph?.some((x) => /\d/.test(x))) return undefined;
+    return [ph.map((x) => x.replace(/\d/, '')), ph.map((x) => Number(x.match(/\d/)?.[0] ?? 0))];
+  }
+
+  private splitSounds(sym: string[], stress: number[]): Split {
     let i = stress.lastIndexOf(1);
     if (i < 0) i = stress.lastIndexOf(2);
     if (i < 0) i = sym.map(isVowel).lastIndexOf(true);
@@ -79,10 +94,9 @@ export class RhymeEngine {
   }
 
   // Compounds (heartstrings, waterfall) stress the first part, so the full key finds ~nothing; the last part rhymes on its own.
-  private lastPart(p: Uint8Array): Split | undefined {
-    const stress = Array.from(p, (b) => b >> 6);
+  private lastPart(sym: string[], stress: number[]): Split | undefined {
     const main = stress.lastIndexOf(1), i = stress.lastIndexOf(2);
-    return main >= 0 && i > main ? this.splitAt(Array.from(p, (b) => this.m.sounds[b & 63]), stress, i) : undefined;
+    return main >= 0 && i > main ? this.splitAt(sym, stress, i) : undefined;
   }
 
   private splitAt(sym: string[], stress: number[], i: number): Split {
@@ -94,10 +108,11 @@ export class RhymeEngine {
     const word = input.toLowerCase().trim();
     let id = this.m.ids.get(word);
     if (id === undefined && /in'?$/.test(word)) id = this.m.ids.get(word.replace(/in'?$/, 'ing'));
-    const s = id !== undefined ? this.splits[id] : this.estimate(word);
+    const sounds = id !== undefined ? this.sounds(this.m.phones[id]) : this.guessed(word);
+    const s = id !== undefined ? this.splits[id] : sounds ? this.splitSounds(...sounds) : this.estimate(word);
     if (!s) return { word, estimated: true, perfect: [], slant: [], phrases: [] };
     const keep = (c: number) => c !== id && !(hideExplicit && this.m.explicit(c)) && this.m.words[c] !== word;
-    const part = id !== undefined ? this.lastPart(this.m.phones[id]) : undefined;
+    const part = sounds && this.lastPart(...sounds);
     let perfect = this.perfect(s, keep);
     if (part) {
       const seen = new Set(perfect.map((r) => r.word));
@@ -157,16 +172,17 @@ export class RhymeEngine {
   }
 
   // Long rhyme parts (WON-der-ful) rarely have a perfect rhyme. Slant: same stressed vowel, same syllable count,
-  // same last syllable (colorful, musical); more sounds matching from the end rank higher.
+  // same last syllable (colorful, musical). Ranked by consonants matching syllable by syllable, the last
+  // syllable's onset counting double (-ful in wonder-ful/color-ful), and by fewer extra sounds.
   private multiSlant(s: Split, keep: (c: number) => boolean): Rhyme[] {
-    const k = key(s), end = s.tail.slice(lastVowel(s.tail));
+    const k = key(s), end = s.tail.slice(lastVowel(s.tail)), a = groups(s.tail);
+    const total = a.length + 1; // one point a group, the onset's counts twice
     return (this.byShape.get(shape(s)) ?? [])
       .filter((c) => keep(c) && key(this.splits[c]) !== k)
       .map((c) => {
-        const t = this.splits[c].tail;
-        let same = 0;
-        for (let i = 1; i <= s.tail.length; i++) same += +(s.tail[s.tail.length - i] === t[t.length - i]);
-        const score = Math.round(100 - 40 * (1 - same / s.tail.length));
+        const t = this.splits[c].tail, b = groups(t);
+        const same = a.reduce((n, g, i) => n + (g === b[i] ? (i === a.length - 2 ? 2 : 1) : 0), 0);
+        const score = Math.round(100 - 40 * (1 - same / total) - 8 * Math.abs(s.tail.length - t.length));
         return { c, score, rank: score + (40 * this.m.commonness[c]) / 255 };
       })
       .sort((a, b) => b.rank - a.rank)
@@ -174,6 +190,7 @@ export class RhymeEngine {
       .map(({ c, score }) => ({ word: this.m.words[c], type: 'assonance' as const, score, why: `Same ${say(s.vowel)} vowel and beat count, ends in ${end.map(say).join('')}` }));
   }
 
+  // Fallback when no guess is loaded (tests, or before the worker has the model).
   // shortcut: guesses the rhyme part from the longest spelling ending shared with known words; real letter-to-sound rules if testers find it weak.
   private estimate(word: string): Split | undefined {
     if (!this.suffixKeys) {
@@ -209,6 +226,8 @@ const SMALL = new Set('a an the to of in on at for and or but my your his her it
 function ending(w: string, n: number) { return w.slice(-n) + (/[aeiouy]/.test(w[w.length - n - 1] ?? '') ? '+v' : '+c'); }
 function key(s: Split) { return s.vowel + ' ' + s.tail.join(' '); }
 function lastVowel(tail: string[]) { return tail.map(isVowel).lastIndexOf(true); }
+// Consonant groups between the vowels of a rhyme tail: N D AH F AH L -> ["N D", "F", "L"].
+function groups(tail: string[]) { return tail.map((x) => (isVowel(x) ? '|' : x)).join(' ').split('|').map((g) => g.trim()); }
 // Stressed vowel, syllable count, last syllable: wonderful and colorful share "AH 3 AH L".
 function shape(s: Split) { return `${s.vowel} ${s.tail.filter(isVowel).length} ${s.tail.slice(lastVowel(s.tail)).join(' ')}`; }
 function push(m: Map<string, number[]>, k: string, v: number) { (m.get(k) ?? m.set(k, []).get(k)!).push(v); }

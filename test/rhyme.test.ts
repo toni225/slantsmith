@@ -4,12 +4,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadModel } from '../src/engines/model.ts';
 import { RhymeEngine } from '../src/engines/rhyme.ts';
+import { G2p } from '../src/engines/g2p.ts';
 
 const dir = new URL('../src/assets/model/en-us/', import.meta.url);
 const bin = (f: string) => new Uint8Array(readFileSync(new URL(f, dir)));
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', dir), 'utf8'));
 const model = loadModel(readFileSync(new URL('lexicon.txt', dir), 'utf8'), bin('phones.bin'), bin('meta.bin'), bin('commonness.bin'), manifest.sounds);
 const engine = new RhymeEngine(model, readFileSync(new URL('phrases.txt', dir), 'utf8').split('\n').filter(Boolean));
+// Words the lexicon lacks get our model's guess, as in the app's worker.
+const g2pBin = readFileSync(new URL('g2p.bin', dir));
+const g2p = new G2p(JSON.parse(readFileSync(new URL('g2p.json', dir), 'utf8')), g2pBin.buffer.slice(g2pBin.byteOffset, g2pBin.byteOffset + g2pBin.byteLength));
+engine.guess = (w) => g2p.predict(w);
 
 const rows = readFileSync(new URL('./slantsmith_rhyme_test_set.csv', import.meta.url), 'utf8')
   .trim().split('\n').slice(1).map((l) => l.trim().split(','))
@@ -109,5 +114,12 @@ test('long rhyme parts get slant rhymes: same stressed vowel, beat count and las
   assert.ok(w.includes('colorful'), w.slice(0, 10).join(', '));
   assert.ok(engine.rhymes('beautiful').slant.some((x) => x.word === 'musical'));
   assert.ok(!engine.rhymes('beautiful').slant.some((x) => x.word === 'dutiful')); // a perfect rhyme, not slant
-  assert.ok(w.indexOf('colorful') < w.indexOf('cultural')); // more sounds matching from the end rank higher
+  assert.equal(w[0], 'colorful'); // shares -ful, so it beats refundable (-undable)
+  assert.ok(!engine.rhymes('memory').slant.slice(0, 10).some((x) => x.word === 'philadelphia')); // extra sounds rank lower
+});
+
+test('unknown words use the model guess, compounds rhyme on their last part', () => {
+  assert.ok(engine.rhymes('yeeted').perfect.some((x) => x.word === 'treated'));
+  assert.ok(engine.rhymes('glowtown').perfect.some((x) => x.word === 'down')); // GLOW-town: stress on the first part
+  assert.ok(engine.rhymes('skrrtin').perfect.some((x) => x.word === 'certain'));
 });

@@ -3,6 +3,7 @@ import { loadModel } from '../../engines/model';
 import { RhymeEngine, type Rhyme } from '../../engines/rhyme';
 import { checkLine } from '../../engines/grammar';
 import { Dictionary, Thesaurus, type Definitions } from '../../engines/thesaurus';
+import { G2p } from '../../engines/g2p';
 import { detectScheme } from './scheme';
 import { syllableCount } from './syllables';
 import type { BrowseResponse, DefineResponse, RandomWordResponse,GrammarResponse, RhymeResponse, SchemeResponse, SyllablesResponse, SynonymsResponse, UiRhyme, WorkerRequest } from './rhyme-protocol';
@@ -25,6 +26,29 @@ const ready = load();
 // Fetched on the first synonyms request only, so rhymes never wait for it.
 let thesaurus: Promise<Thesaurus> | undefined;
 let dictionary: Promise<Dictionary> | undefined; // same, for the Meaning tab
+// Our letter-to-sound model (5.7 MB), fetched the first time a word is not in the lexicon, so known words never wait.
+let g2p: Promise<G2p> | undefined;
+
+async function guesser(engine: RhymeEngine): Promise<G2p | undefined> {
+  g2p ??= Promise.all([
+    fetch('assets/model/en-us/g2p.json').then((r) => r.json()),
+    fetch('assets/model/en-us/g2p.bin').then((r) => r.arrayBuffer()),
+  ]).then(([meta, bin]) => new G2p(meta, bin));
+  try {
+    const g = await g2p;
+    engine.guess = (w) => g.predict(w);
+    return g;
+  } catch {
+    g2p = undefined; // e.g. offline before it was cached: the engine's spelling-ending guess still works; retry next time
+    return undefined;
+  }
+}
+
+// Syllable count and stresses from the model's guess, for a word the lexicon lacks.
+function guessedSyllables(g: G2p | undefined, word: string): { count: number | undefined; stress: number[] } {
+  const stress = (g?.predict(word.toLowerCase()) ?? []).flatMap((x) => (/\d$/.test(x) ? [Number(x.slice(-1))] : []));
+  return { count: stress.length || undefined, stress };
+}
 
 function enrich(model: Awaited<ReturnType<typeof load>>['model'], r: Rhyme): UiRhyme {
   if (r.type === 'phrase') {
@@ -54,10 +78,13 @@ addEventListener('message', async ({ data }: MessageEvent<WorkerRequest>) => {
   const { id } = data;
   try {
     const { engine, model } = await ready;
+    const words = data.kind === 'syllables' || data.kind === 'scheme' ? data.words : data.kind === 'rhyme' ? [data.word] : [];
+    const g = words.some((w) => w.trim() && !model.ids.has(w.toLowerCase().trim())) ? await guesser(engine) : undefined;
     if (data.kind === 'syllables') {
       const result = data.words.map((w) => {
         const id = model.ids.get(w.toLowerCase());
-        return { count: syllableCount(model, w), estimated: id === undefined || model.isEstimated(id), stress: id === undefined ? [] : stressOf(model, id) };
+        if (id === undefined) return { ...guessedSyllables(g, w), estimated: true };
+        return { count: syllableCount(model, w), estimated: model.isEstimated(id), stress: stressOf(model, id) };
       });
       postMessage({ id, result } satisfies SyllablesResponse);
       return;
@@ -118,7 +145,7 @@ addEventListener('message', async ({ data }: MessageEvent<WorkerRequest>) => {
       result: {
         word: r.word,
         estimated: r.estimated,
-        syllables: syllableCount(model, r.word),
+        syllables: syllableCount(model, r.word) ?? guessedSyllables(g, r.word).count,
         perfect: r.perfect.map((x) => enrich(model, x)),
         slant: r.slant.map((x) => enrich(model, x)),
         phrases: r.phrases.map((x) => enrich(model, x)),

@@ -323,3 +323,11 @@ Six features asked for, built one phase at a time so each can be tested: (1) han
 
 - Words stressed early (WON-der-ful, BEAU-ti-ful, MEM-o-ry) had 0 slant rhymes: `rhymes()` skipped slant whenever the rhyme part had more than one syllable. Now `multiSlant()` in `src/engines/rhyme.ts` gives them `assonance` rhymes: same stressed vowel, same syllable count, same last syllable (`shape()`, indexed in `byShape`), ranked by sounds matching from the end, then commonness. wonderful -> refundable, colorful, multiple, functional; beautiful -> suitable, usual, musical. Tested in `test/rhyme.test.ts`.
 - Loose by design: unstressed vowels all count as "uh", so memory -> every, century, philadelphia.
+- Ranking reworked (2026-12-10): consonant groups compared syllable by syllable (`groups()`), the last syllable's onset counting double, minus 8 a sound for a longer/shorter tail. wonderful -> colorful first (was refundable); memory no longer pulls in philadelphia.
+
+## Our sound model in the app (2026-12-10)
+
+- Words the lexicon lacks (typed slang, made-up words) now get our model's guess at runtime, not only at build time. `python3 tools/train_g2p.py --export` writes `src/assets/model/en-us/g2p.bin` (int8 weights, a float32 scale per row, 5.7 MB; no accuracy lost: 78.6% held-out rhyme) + `g2p.json` (layout), and `test/g2p_fixture.txt`.
+- `src/engines/g2p.ts` runs it: a hand-written pre-norm transformer forward pass with a key/value cache, greedy decoding, no dependency, ~85 ms a word in Node, memoised. `test/g2p.test.ts` checks it says exactly what PyTorch says.
+- The worker fetches it the first time a rhyme, syllables or scheme request has an unknown word (`guesser()`), then sets `RhymeEngine.guess`. Unknown words also get syllable counts and stresses in the editor (italic, as estimated). If the fetch fails the engine falls back to its old spelling-ending guess (`estimate()`).
+- Guessed compounds rhyme on their last part like known ones (`lastPart()` now takes sounds): glowtown -> down, starlite -> night. Rhyme set `unknown` 38/40 either way, different misses: the model reads malibuzz like Malibu and stresses un-a-LIVE.

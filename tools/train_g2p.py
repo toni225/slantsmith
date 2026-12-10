@@ -1,18 +1,19 @@
 """Train our own letter-to-sound model on CMU, for the words estimate_pronunciations.py has to guess.
 
-Usage: python3 tools/train_g2p.py [--eval]
-  (needs: pip install torch --index-url https://download.pytorch.org/whl/cpu; ~20-30 min on 16 CPU cores)
+Usage: python3 tools/train_g2p.py [--eval | --export]
+  (needs torch; ~9 min on a CUDA GPU, ~2.5 h on CPU; a killed run resumes from its checkpoint)
 Output: tools/data/g2p/model.pt (gitignored: retrain to regenerate; estimated.dict is the committed result).
+--export writes the app's copy, src/assets/model/en-us/g2p.bin + g2p.json, and test/g2p_fixture.txt.
 
 A small transformer (letters in, ARPAbet sounds with stress out). 1 word in 20 of CMU is held out to grade
 it. g2p_en was trained on all of CMU, so its held-out score is flattered; British spellings (agonised,
 which CMU lists as agonized) are the fair test, since neither model saw them.
 """
-import random, sys, time, zlib
+import json, random, sys, time, zlib
 import torch
 import torch.nn as nn
 from wordfreq import iter_wordlist, zipf_frequency
-from build_word_model import DATA, SOUNDS, load_custom, load_dict
+from build_word_model import DATA, ROOT, SOUNDS, load_custom, load_dict
 from estimate_pronunciations import VOWELS, Analogy, bare, respell, rhyme_key
 
 MODEL = DATA / "g2p" / "model.pt"
@@ -178,9 +179,40 @@ def train(cmu, epochs=30, batch=256):
     return model
 
 
+def export(model, cmu):
+    """Weights for the app (src/engines/g2p.ts runs them in the rhyme worker): matrices as int8 with a
+    float32 scale per row, everything else float32, in state_dict order. g2p.json says the layout.
+    Run on CPU (CUDA_VISIBLE_DEVICES=) so test/g2p_fixture.txt matches what the app computes."""
+    model.eval()
+    meta, blobs = [], []
+    with torch.no_grad():
+        for name, param in model.state_dict().items():
+            t = param.float().cpu()
+            if t.dim() == 2:
+                scale = t.abs().amax(1).clamp(min=1e-8) / 127
+                q = (t / scale[:, None]).round().to(torch.int8)
+                param.copy_(q.float() * scale[:, None])  # the model now holds exactly what the app will
+                blobs += [scale.numpy().tobytes(), q.numpy().tobytes()]
+                meta.append([name, list(t.shape), "i8"])
+            else:
+                blobs.append(t.numpy().tobytes())
+                meta.append([name, list(t.shape), "f32"])
+    out = ROOT / "src" / "assets" / "model" / "en-us"
+    (out / "g2p.bin").write_bytes(b"".join(blobs))
+    (out / "g2p.json").write_text(json.dumps({"chars": model.chars, "phones": model.phones, "heads": 4, "maxLen": MAX_LEN, "tensors": meta}), encoding="utf-8", newline="\n")
+    test = sorted(w for w in cmu if held_out(w) and len(w) <= MAX_LEN)
+    right = sum(rhymes_like(g, cmu[w]) for w, g in zip(test, model.predict(test))) / len(test)
+    print(f"int8 weights: {right:.1%} held-out rhyme, {(out / 'g2p.bin').stat().st_size:,} bytes")
+    assert right >= 0.77, "int8 weights lost too much; keep more bits"
+    words = ["glowtown", "starlite", "skrrtin", "yeeted", "rizzler", "vibing", "slantsmith", "lyricize", "xylography", "agonised", "moonbeams", "heartbreaker"]
+    (ROOT / "test" / "g2p_fixture.txt").write_text("".join(f"{w} {' '.join(p)}\n" for w, p in zip(words, model.predict(words))), encoding="utf-8", newline="\n")
+
+
 def main():
     torch.set_num_threads(16)
     cmu = {**load_dict(DATA / "cmudict.dict"), **load_custom()}
+    if "--export" in sys.argv:
+        return export(load(), cmu)
     model = load() if "--eval" in sys.argv else train(cmu)
     ours, fair = evaluate(model, cmu)
     # Measured 2026-12-03: 78.5% held-out, 82.3% British (g2p_en: 75.9%, 48.3%).
