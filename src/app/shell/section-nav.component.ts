@@ -1,10 +1,10 @@
-import { Component, computed, input } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, ElementRef, afterNextRender, computed, inject, input } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
-// The pages inside one tab of the main nav: Words (Rhymes, Dictionary) and Music (Chords, Strumming, Lines, Theory).
+// The pages inside one tab of the main nav: Words (Rhymes, Dictionary) and Music (Chords, Shapes, Strumming, Lines, Melody, Theory).
 const SECTIONS = {
   words: { label: 'Words', pages: [['/rhymes', 'Rhymes'], ['/dictionary', 'Dictionary']] },
-  music: { label: 'Music', pages: [['/chords', 'Chords'], ['/chords/strumming', 'Strumming'], ['/chords/lines', 'Lines'], ['/chords/theory', 'Theory']] },
+  music: { label: 'Music', pages: [['/chords', 'Chords'], ['/chords/shapes', 'Shapes'], ['/chords/strumming', 'Strumming'], ['/chords/lines', 'Lines'], ['/chords/melody', 'Melody'], ['/chords/theory', 'Theory']] },
 };
 
 @Component({
@@ -51,4 +51,16 @@ const SECTIONS = {
 export class SectionNavComponent {
   readonly section = input.required<'words' | 'music'>();
   readonly data = computed(() => SECTIONS[this.section()]);
+
+  constructor() {
+    // On a phone the row scrolls sideways: bring the current page into view. routerLinkActive may not have marked the link yet, so find it from the URL; scroll only the row, not the page.
+    const host = inject(ElementRef<HTMLElement>), router = inject(Router);
+    afterNextRender(() => {
+      const i = this.data().pages.findIndex((p) => p[0] === router.url.split(/[?#]/)[0]);
+      const nav: HTMLElement | null = host.nativeElement.querySelector('nav'), a = nav?.querySelectorAll('a')[i];
+      if (!nav || !a) return;
+      const n = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
+      nav.scrollLeft += r.left - n.left - (n.width - r.width) / 2;
+    });
+  }
 }

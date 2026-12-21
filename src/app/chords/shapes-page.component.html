@@ -1,0 +1,99 @@
+<div class="page">
+  <app-section-nav section="music" />
+  <header>
+    <h1>Chord shapes</h1>
+  </header>
+  <p class="lede">Where your fingers go for every chord: 12 roots, 20 chord types. Tap a shape to hear it.</p>
+
+  <main>
+    <section class="lamp-card" aria-labelledby="chord-title" #card>
+      <div class="keys" role="group" aria-label="Root note">
+        @for (n of names; track $index) {
+          <button type="button" [attr.aria-pressed]="root() === $index" (click)="root.set($index)">{{ n }}</button>
+        }
+      </div>
+
+      <div class="head">
+        <h2 id="chord-title">{{ symbol() }}</h2>
+        <p class="meta">{{ quality().label }} · <span class="formula">{{ quality().formula }}</span></p>
+        <p class="notes">Notes: <strong>{{ notes() }}</strong></p>
+      </div>
+
+      <ul class="voicings">
+        @for (v of shapes(); track $index) {
+          <li>
+            <button type="button" class="shape" [class.on]="sounding() === $index" (click)="play(v, $index)" [attr.aria-label]="'Play ' + symbol() + ', ' + describe(v)">
+              <app-chord-diagram [voicing]="v" />
+              <span class="shape-label">{{ label(v) }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="all" aria-labelledby="all-title">
+      <h2 id="all-title">All {{ names[root()] }} chords</h2>
+      <ul class="grid">
+        @for (c of all(); track c.id) {
+          <li>
+            <button type="button" class="tile" [attr.aria-pressed]="q() === c.id" (click)="pick(c.id, card)" [attr.aria-label]="c.symbol + ', ' + c.label">
+              <strong>{{ c.symbol }}</strong>
+              <app-chord-diagram [voicing]="c.first" />
+              <span class="tile-label">{{ c.label }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="theory" aria-labelledby="theory-title">
+      <h2 id="theory-title">Chord shape theory</h2>
+      <ul class="rows">
+        <li>
+          <details>
+            <summary><span class="row-title">Reading a chord box</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>The box is the neck standing up, facing you: the thickest string on the left, the nut (thick bar) at the top. Dots are where fingers go, numbered 1 index, 2 middle, 3 ring, 4 little. An o means play the string open, an × means don't play it. When the shape sits higher up, a number like "5fr" says which fret the top row is.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Open, E shape, A shape</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>Open chords use open strings and ring the fullest, but only exist in a few keys. The E shape is the open E chord moved up the neck with your index finger as a new nut; its root is on the 6th string. The A shape does the same with the open A chord; root on the 5th string. Learn one chord type in both shapes and you can play it in all 12 keys.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Finding any root</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>Learn the notes on the two low strings and every barre chord follows. On the 6th string: E open, F 1, G 3, A 5, B 7, C 8, D 10, E 12. On the 5th: A open, B 2, C 3, D 5, E 7, F 8, G 10. Sharps and flats sit one fret either side.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Barre chords without pain</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>Roll the index finger slightly onto its bony side, keep it just behind the fret, and let the arm's weight pull back instead of squeezing with the thumb. Only the strings the other fingers don't cover need the barre to press hard. Start around the 5th fret, where the strings are lower, and work down to F.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Why some shapes leave notes out</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>Six strings and four fingers can't hold every note of a big chord. Players drop the 5th first (it adds little colour) and in a 13th chord the 9th too. The root, the 3rd and the 7th stay: they decide what the chord is. Every shape here keeps them.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Changing chords faster</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>Look for a finger that stays put or slides along one string between two chords (C to Am keeps two fingers). Move all fingers together as one shape, not one by one. Practise just the change, back and forth for a minute, before playing it in time.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">The capo</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>A capo is a movable nut. Clamp it at fret 2 and the open G shape sounds as A, C as D, and so on: each fret raises everything a half step. Use it to put a song in your singing range while keeping easy open shapes.</p>
+          </details>
+        </li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<app-tab-nav />

@@ -125,6 +125,22 @@ main {
   font-weight: 700;
 }
 
+/* Piano/Guitar is a view, not the record light: inverted chiffon like other selected chips. */
+.view { margin-top: 16px; }
+.segmented.view button[aria-pressed='true'] { border-color: var(--chiffon); background: var(--chiffon); color: var(--mahogany); }
+.neck { margin-top: 12px; }
+.inline {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--chiffon);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .keys {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));

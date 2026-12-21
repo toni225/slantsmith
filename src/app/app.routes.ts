@@ -19,6 +19,8 @@ export const routes: Routes = [
   { path: 'chords/strumming', loadComponent: () => import('./chords/strum-page.component').then((m) => m.StrumPageComponent) },
   { path: 'chords/theory', loadComponent: () => import('./chords/theory-page.component').then((m) => m.TheoryPageComponent) },
   { path: 'chords/lines', loadComponent: () => import('./chords/lines-page.component').then((m) => m.LinesPageComponent) },
+  { path: 'chords/shapes', loadComponent: () => import('./chords/shapes-page.component').then((m) => m.ShapesPageComponent) },
+  { path: 'chords/melody', loadComponent: () => import('./chords/melody-page.component').then((m) => m.MelodyPageComponent) },
   { path: 'mix', component: MixPageComponent },
   { path: 'settings', component: SettingsPageComponent },
 ];

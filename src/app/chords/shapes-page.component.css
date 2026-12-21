@@ -1,0 +1,349 @@
+/* Phone: the chord card, then every chord type for that root as a grid, then theory rows.
+   Tablet up: the card in its own column (sticky when tall enough), grid and theory beside it. */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--mahogany);
+  color: var(--chiffon);
+  overflow: hidden;
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  overflow-y: auto;
+  padding-bottom: 32px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+header {
+  padding: 16px 20px 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+p {
+  margin: 0;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.lede {
+  padding: 8px 20px 0;
+  color: var(--fawn);
+}
+
+main {
+  padding-top: 16px;
+}
+
+.lamp-card {
+  margin: 0 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(213, 191, 134, 0.16), rgba(213, 191, 134, 0) 70%), var(--lamp-lit);
+  box-shadow: 0 14px 36px rgba(20, 4, 6, 0.6), inset 0 1px 0 rgba(241, 240, 204, 0.08);
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.keys button {
+  height: 44px;
+  border: 1px solid var(--copper);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--chiffon);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.keys button[aria-pressed='true'] {
+  background: var(--ruby);
+  border-color: var(--ruby);
+  color: #f1f0cc;
+}
+
+.head {
+  margin-top: 16px;
+}
+
+.head h2 {
+  font-size: 34px;
+  letter-spacing: -0.02em;
+}
+
+.meta,
+.notes {
+  font-size: 14px;
+  color: var(--fawn);
+}
+
+.formula {
+  font-weight: 700;
+  color: var(--chiffon);
+}
+
+.notes strong {
+  color: var(--chiffon);
+}
+
+.voicings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 8px 10px;
+  border: 1px solid rgba(141, 119, 95, 0.5);
+  border-radius: 14px;
+  background: var(--booth-dark);
+  color: var(--chiffon);
+  transition: border-color 0.15s ease-out;
+}
+
+.shape app-chord-diagram {
+  width: 100%;
+  max-width: 120px;
+}
+
+/* The shape sounding: ruby border (the record light), not a fill, so the diagram stays readable. */
+.shape.on {
+  border-color: var(--ruby);
+  box-shadow: inset 0 0 0 1px var(--ruby);
+}
+
+.shape-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fawn);
+}
+
+/* Every chord type for this root. */
+.all,
+.theory {
+  padding: 0 20px;
+}
+
+.all {
+  margin-top: 32px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 8px;
+  border: 1px solid rgba(141, 119, 95, 0.5);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--chiffon);
+}
+
+.tile strong {
+  font-size: 16px;
+}
+
+.tile app-chord-diagram {
+  width: 100%;
+  max-width: 84px;
+}
+
+.tile-label {
+  font-size: 12px;
+  color: var(--fawn);
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* Selected type: inverted chiffon, the diagram drawn in the dark colour. */
+.tile[aria-pressed='true'] {
+  background: var(--chiffon);
+  border-color: var(--chiffon);
+  color: var(--mahogany);
+}
+
+.tile[aria-pressed='true'] .tile-label {
+  color: var(--mahogany);
+}
+
+.tile[aria-pressed='true'] app-chord-diagram {
+  --fawn: #3f0d12;
+  --chiffon: #3f0d12;
+  --mahogany: #f1f0cc;
+}
+
+.theory {
+  margin-top: 32px;
+}
+
+.rows {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li {
+  border-bottom: 1px solid rgba(141, 119, 95, 0.35);
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  color: var(--chiffon);
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.row-title {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--fawn);
+  transition: transform 0.15s ease-out;
+}
+
+details[open] .chevron {
+  transform: rotate(90deg);
+}
+
+details > p {
+  margin-bottom: 16px;
+  color: var(--fawn);
+}
+
+:focus-visible {
+  outline: 2px solid var(--chiffon);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .keys button:not([aria-pressed='true']):hover,
+  .tile:not([aria-pressed='true']):hover,
+  .shape:not(.on):hover {
+    border-color: var(--fawn);
+  }
+
+  summary:hover .row-title {
+    color: var(--fawn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron,
+  .shape {
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    max-width: 760px;
+    padding: 0 24px 32px;
+  }
+
+  .page header,
+  .page .lede {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .page main {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .page .lamp-card {
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  .page .all,
+  .page .theory {
+    grid-column: 2;
+    padding: 0;
+  }
+
+  .page .all {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 768px) and (min-height: 760px) {
+  .page .lamp-card {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page {
+    max-width: 1100px;
+    padding: 0 32px 32px;
+  }
+
+  .page main {
+    grid-template-columns: 380px minmax(0, 1fr);
+    column-gap: 40px;
+  }
+
+  .page .grid {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  }
+}

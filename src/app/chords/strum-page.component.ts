@@ -2,6 +2,8 @@ import { Component, DestroyRef, computed, effect, inject, signal } from '@angula
 import { RouterLink } from '@angular/router';
 import { TabNavComponent } from '../shell/tab-nav.component';
 import { SectionNavComponent } from '../shell/section-nav.component';
+import { TheoryRowsComponent } from './theory-rows.component';
+import { RHYTHM_LESSONS } from './lessons';
 import { chordFor, chordFrequencies, type Mode } from '../../engines/chords';
 import { PATTERNS, barSeconds, slotTimes, slots, type Slot, type StrumPattern } from '../../engines/strum';
 
@@ -37,12 +39,13 @@ const ARROW: Record<string, string> = { D: 'Down', U: 'Up', X: 'Muted chuck', B:
 
 @Component({
   selector: 'app-strum-page',
-  imports: [RouterLink, SectionNavComponent, TabNavComponent],
+  imports: [RouterLink, SectionNavComponent, TabNavComponent, TheoryRowsComponent],
   templateUrl: './strum-page.component.html',
   styleUrl: './strum-page.component.css',
 })
 export class StrumPageComponent {
   readonly patterns = PATTERNS;
+  readonly lessons = RHYTHM_LESSONS;
   readonly arrowName = ARROW;
   // Short form for the pattern list, same symbols as the grid: ↓ ↑ × B ·
   readonly glyphs = (p: StrumPattern) => slots(p).map((s) => ({ D: '↓', U: '↑', X: '×', B: 'B', '-': '·' })[s.stroke]).join(' ');

@@ -2,6 +2,8 @@ import { Component, DestroyRef, computed, effect, inject, signal } from '@angula
 import { RouterLink } from '@angular/router';
 import { TabNavComponent } from '../shell/tab-nav.component';
 import { SectionNavComponent } from '../shell/section-nav.component';
+import { TheoryRowsComponent } from './theory-rows.component';
+import { LINE_LESSONS } from './lessons';
 import { chordFor, spelling } from '../../engines/chords';
 import { LINES, lineNotes, tab, type Instrument, type LinePattern } from '../../engines/lines';
 import { barSeconds, counts, slotTimes } from '../../engines/strum';
@@ -25,12 +27,13 @@ function saved(): { instrument: Instrument; id: string; bpm: number | null } {
 
 @Component({
   selector: 'app-lines-page',
-  imports: [RouterLink, TabNavComponent, SectionNavComponent],
+  imports: [RouterLink, TabNavComponent, SectionNavComponent, TheoryRowsComponent],
   templateUrl: './lines-page.component.html',
   styleUrl: './lines-page.component.css',
 })
 export class LinesPageComponent {
   readonly instruments: Instrument[] = ['bass', 'guitar'];
+  readonly lessons = LINE_LESSONS;
   private readonly start = saved();
   readonly instrument = signal<Instrument>(this.start.instrument);
   readonly list = computed(() => LINES.filter((l) => l.instrument === this.instrument()));

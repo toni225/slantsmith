@@ -1,0 +1,73 @@
+<ng-template #icon let-on>
+  @if (on) {
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+  } @else {
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+  }
+</ng-template>
+
+<div class="page">
+  <app-section-nav section="music" />
+  <header>
+    <h1>Melody</h1>
+  </header>
+  <p class="lede">How a tune moves, leans and comes home. Every example plays in {{ keyName }}, over its chords.</p>
+
+  <main>
+    <aside class="side">
+      <section class="lamp-card" id="degrees" aria-labelledby="deg-title">
+        <h2 id="deg-title">Notes that lean</h2>
+        <p class="card-text">Tap a note of {{ keyName }} to hear it over the home chord.</p>
+        <ol class="degrees">
+          @for (n of scale; track $index) {
+            <li>
+              <button type="button" [class.lit]="lit() === $index" [attr.aria-pressed]="picked() === $index" (click)="degree($index)" [attr.aria-label]="'Degree ' + degreeLabel($index) + ', ' + n.name + ', ' + feel[$index].tag">
+                <span class="deg">{{ degreeLabel($index) }}</span>
+                <strong>{{ n.name }}</strong>
+                <span class="tag">{{ feel[$index].tag }}</span>
+              </button>
+            </li>
+          }
+        </ol>
+        <p class="feel" aria-live="polite"><strong>{{ degreeLabel(picked()) }} · {{ pickedFeel().tag }}.</strong> {{ pickedFeel().text }}</p>
+        <p class="aside">Key from the <a routerLink="/chords">Chords</a> page. Change it there.</p>
+      </section>
+    </aside>
+
+    <nav class="contents" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul>
+        @for (c of contents; track c[0]) { <li><a [href]="'#' + c[0]" (click)="$event.preventDefault(); jump(c[0])">{{ c[1] }}</a></li> }
+      </ul>
+    </nav>
+
+    <article class="read">
+      @for (g of groups; track g.id) {
+        <section [id]="g.id" [attr.aria-labelledby]="'h-' + g.id">
+          <h2 [id]="'h-' + g.id">{{ g.title }}</h2>
+          <p>{{ g.intro }}</p>
+          <ul class="list">
+            @for (t of g.tunes; track t.id) {
+              <li>
+                <button type="button" class="hear" (click)="play(t)" [attr.aria-label]="(playing() === t.id ? 'Stop ' : 'Play ') + t.name">
+                  <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: playing() === t.id }" />
+                </button>
+                <div>
+                  <p class="item-title">{{ t.name }}</p>
+                  <p class="notes" aria-hidden="true">@for (b of line(t).split(" | "); track $index) { <span>{{ b }}</span> }</p>
+                  <p class="item-text">{{ t.text }}</p>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+      <section id="more">
+        <app-theory-rows heading="More melody theory" [rows]="lessons" />
+      </section>
+      <p class="aside">The numbers are notes of the scale: 1 is home, 8 is home an octave up, "-" holds the note, "." is a rest. Fit your words with the <a routerLink="/songs">lyric editor</a>'s meter view.</p>
+    </article>
+  </main>
+</div>
+
+<app-tab-nav />

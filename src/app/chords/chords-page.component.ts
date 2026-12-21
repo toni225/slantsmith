@@ -3,6 +3,8 @@ import { RouterLink } from '@angular/router';
 import { SongStorageService } from '../songs/song-storage.service';
 import { TabNavComponent } from '../shell/tab-nav.component';
 import { SectionNavComponent } from '../shell/section-nav.component';
+import { TheoryRowsComponent } from './theory-rows.component';
+import { CHORD_LESSONS } from './lessons';
 import { DIATONIC, EXTENSIONS, chordFor, chordFrequencies, extend, numeralAt, type Extension, type Mode } from '../../engines/chords';
 import { GENRES, type Preset } from './genres';
 
@@ -41,12 +43,13 @@ function saved(): { root: number; mode: Mode; progression: string[]; bpm: number
 
 @Component({
   selector: 'app-chords-page',
-  imports: [RouterLink, SectionNavComponent, TabNavComponent],
+  imports: [RouterLink, SectionNavComponent, TabNavComponent, TheoryRowsComponent],
   templateUrl: './chords-page.component.html',
   styleUrl: './chords-page.component.css',
 })
 export class ChordsPageComponent {
   readonly genres = GENRES;
+  readonly lessons = CHORD_LESSONS;
   readonly modes: Mode[] = ['major', 'minor'];
   readonly extensions = EXTENSIONS;
 

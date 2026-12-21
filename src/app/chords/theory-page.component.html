@@ -33,6 +33,13 @@
           }
         </div>
 
+        <div class="segmented view" role="group" aria-label="Show on">
+          <button type="button" [attr.aria-pressed]="view() === 'piano'" (click)="view.set('piano')">Piano</button>
+          <button type="button" [attr.aria-pressed]="view() === 'guitar'" (click)="view.set('guitar')">Guitar</button>
+        </div>
+        @if (view() === 'guitar') {
+          <app-fretboard class="neck" [pcs]="pcs()" [root]="root()" [names]="spelled()" [lit]="litGuitar()" />
+        } @else {
         <svg class="piano" viewBox="0 0 280 64" aria-hidden="true">
           @for (k of piano().white; track $index) {
             <rect class="white" [class.in]="k.inKey" [class.on]="k.on" [attr.x]="k.x + 0.5" y="0.5" width="19" height="63" rx="2" />
@@ -43,6 +50,7 @@
             @if (k.root) { <circle class="root-dot dark" [class.on]="k.on" [attr.cx]="k.x + 6" cy="30" r="3" /> }
           }
         </svg>
+        }
 
         <ol class="degrees" aria-label="Notes of the scale">
           @for (n of scale(); track $index) {
@@ -211,6 +219,21 @@
           <li>Repeat. A hook is a short idea said three or four times, maybe changed the last time.</li>
           <li>Match stressed syllables to strong beats. The <a routerLink="/songs">lyric editor</a>'s meter view shows where your stresses fall.</li>
           <li>End phrases on stable notes (1, 3 or 5 of the key) to sound finished, or on 2 or 7 to leave it hanging.</li>
+        </ul>
+      </section>
+
+      <section id="guitar" aria-labelledby="h-guitar">
+        <h2 id="h-guitar">On the guitar</h2>
+        <p>Everything above works the same on six strings; only the map changes. Switch the key card to <button type="button" class="inline" (click)="view.set('guitar'); jump('key-title')">Guitar</button> to see the key's notes on the neck, root filled. Every example on this page then plays an octave lower, where a guitar sounds.</p>
+        <ul class="tips">
+          <li><strong>One fret is one half step.</strong> Two frets is a whole step, so a major scale on one string goes 2 2 1 2 2 2 1 frets. Fret 12 is the open string an octave up; the neck repeats from there.</li>
+          <li><strong>Learn the notes on the two low strings.</strong> Low E and A hold the roots of almost every chord shape. The dots at frets 3, 5, 7, 9 and 12 are landmarks: G and C at 3, A and D at 5.</li>
+          <li><strong>Octave shapes.</strong> A note on the low E string has its octave two strings up and two frets higher. From the D or G string it's the same, two up and two over. From G to the B string it's three frets, because B is tuned a half step closer.</li>
+          <li><strong>The B-string jog.</strong> Every string is a fourth (5 frets) above the one below it, except B, a third (4 frets) above G. Any shape that crosses from G to B moves up one fret there. That's the one rule behind every "odd" guitar shape.</li>
+          <li><strong>Interval shapes.</strong> From a root: a fifth is one string up, two frets higher (the power chord). A fourth is straight across on the next string. A major third is one string up, one fret lower; a minor third, one string up, two frets lower.</li>
+          <li><strong>Scale boxes.</strong> Players learn a scale as a four-fret box covering all six strings, one finger a fret, then five boxes that link up the neck. The minor pentatonic box with the root under your first finger on the low E is where most riffs and solos start.</li>
+          <li><strong>Chords are the same shapes moved.</strong> The open C, A, G, E and D shapes slide up the neck as barre chords (the CAGED idea). See every shape for every chord on the <a routerLink="/chords/shapes">Shapes</a> page.</li>
+          <li><strong>The capo changes the key, not the shapes.</strong> Capo 2 with G shapes sounds in A. Handy for matching a singer's range without learning new chords.</li>
         </ul>
       </section>
     </article>
