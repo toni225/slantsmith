@@ -1,0 +1,232 @@
+/* Shared by the reading pages (Writing, Ear training, Keys): phone one column; tablet up the lamp card
+   in its own column, staying in view while the text scrolls beside it (when the screen is tall enough). */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--mahogany);
+  color: var(--chiffon);
+  overflow: hidden;
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  overflow-y: auto;
+  padding-bottom: 32px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+header {
+  padding: 16px 20px 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+p {
+  margin: 0;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--chiffon);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.lede {
+  padding: 8px 20px 0;
+  color: var(--fawn);
+}
+
+main {
+  padding-top: 16px;
+}
+
+/* The lamp card. */
+.lamp-card {
+  margin: 0 12px;
+  padding: 16px 14px;
+  border-radius: 20px;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(213, 191, 134, 0.16), rgba(213, 191, 134, 0) 70%), var(--lamp-lit);
+  box-shadow: 0 14px 36px rgba(20, 4, 6, 0.6), inset 0 1px 0 rgba(241, 240, 204, 0.08);
+  scroll-margin-top: 8px;
+}
+
+.aside {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--fawn);
+}
+
+/* Contents: wrapping link chips. */
+.contents {
+  padding: 24px 20px 0;
+}
+
+.contents ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(141, 119, 95, 0.5);
+  border-radius: 22px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* The reading column. */
+.read {
+  padding: 0 20px;
+}
+
+.read section {
+  padding-top: 32px;
+  scroll-margin-top: 8px;
+}
+
+.read h2 + p {
+  margin-top: 8px;
+}
+
+.list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(141, 119, 95, 0.35);
+}
+
+.hear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(141, 119, 95, 0.5);
+  border-radius: 50%;
+  background: var(--booth-dark);
+  color: var(--chiffon);
+}
+
+.item-title {
+  font-weight: 700;
+}
+
+.item-text {
+  color: var(--fawn);
+  font-size: 15px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--chiffon);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contents a:hover {
+    color: var(--fawn);
+  }
+
+  .hear:hover {
+    border-color: var(--fawn);
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    max-width: 760px;
+    padding: 0 24px 32px;
+  }
+
+  .page header,
+  .page .lede {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .page main {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .page .side {
+    grid-row: 1 / span 2;
+  }
+
+  .page .lamp-card {
+    margin: 0;
+  }
+
+  .page .contents,
+  .page .read {
+    grid-column: 2;
+    padding: 0;
+  }
+}
+
+@media (min-width: 768px) and (min-height: 700px) {
+  .page .side {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page {
+    max-width: 1100px;
+    padding: 0 32px 32px;
+  }
+
+  .page main {
+    grid-template-columns: 380px minmax(0, 68ch);
+    column-gap: 48px;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

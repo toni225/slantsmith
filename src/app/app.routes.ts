@@ -21,6 +21,9 @@ export const routes: Routes = [
   { path: 'chords/lines', loadComponent: () => import('./chords/lines-page.component').then((m) => m.LinesPageComponent) },
   { path: 'chords/shapes', loadComponent: () => import('./chords/shapes-page.component').then((m) => m.ShapesPageComponent) },
   { path: 'chords/melody', loadComponent: () => import('./chords/melody-page.component').then((m) => m.MelodyPageComponent) },
+  { path: 'chords/ear', loadComponent: () => import('./chords/ear-page.component').then((m) => m.EarPageComponent) },
+  { path: 'chords/keys', loadComponent: () => import('./chords/keys-page.component').then((m) => m.KeysPageComponent) },
+  { path: 'writing', loadComponent: () => import('./writing/writing-page.component').then((m) => m.WritingPageComponent) },
   { path: 'mix', component: MixPageComponent },
   { path: 'settings', component: SettingsPageComponent },
 ];

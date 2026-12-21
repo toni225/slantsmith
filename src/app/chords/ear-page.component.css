@@ -1,0 +1,149 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(141, 119, 95, 0.5);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--chiffon);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chips button[aria-pressed='true'] {
+  border-color: var(--chiffon);
+  background: var(--chiffon);
+  color: var(--mahogany);
+}
+
+.lamp-card h2 {
+  margin-top: 16px;
+  font-size: 20px;
+  text-wrap: balance;
+}
+
+/* Listen is the primary action: ruby. */
+.listen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ruby);
+  color: #f1f0cc;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.listen.on {
+  box-shadow: 0 0 0 3px rgba(167, 29, 49, 0.35);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.choices button {
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 1px solid rgba(141, 119, 95, 0.5);
+  border-radius: 12px;
+  background: var(--booth-dark);
+  color: var(--chiffon);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* After an answer: the right one inverted chiffon, a wrong pick struck through, the rest faded. */
+.choices button.right {
+  border-color: var(--chiffon);
+  background: var(--chiffon);
+  color: var(--mahogany);
+}
+
+.choices button.wrong {
+  border-style: dashed;
+  border-color: var(--fawn);
+  color: var(--fawn);
+  text-decoration: line-through;
+}
+
+.choices button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.result {
+  min-height: 3.2em;
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--fawn);
+}
+
+.result strong {
+  color: var(--chiffon);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.score {
+  font-size: 14px;
+  color: var(--fawn);
+  font-variant-numeric: tabular-nums;
+}
+
+.next {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--chiffon);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--chiffon);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.next:disabled {
+  border-color: rgba(141, 119, 95, 0.5);
+  color: var(--fawn);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.tip {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(141, 119, 95, 0.35);
+  font-size: 14px;
+  color: var(--fawn);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chips button:not([aria-pressed='true']):hover,
+  .choices button:not(:disabled):not(.right):hover {
+    border-color: var(--fawn);
+  }
+}
+
+@media (min-width: 768px) {
+  .read app-theory-rows:first-child {
+    margin-top: 0;
+  }
+}

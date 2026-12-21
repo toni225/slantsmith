@@ -7,7 +7,7 @@ import { filter, map } from 'rxjs';
 // (each section has its own sub-nav, app-section-nav). A bottom bar on phone and tablet, a side rail on desktop.
 const TABS = [
   { link: '/songs', label: 'Songs', match: ['/songs'] },
-  { link: '/rhymes', label: 'Words', match: ['/rhymes', '/dictionary'] },
+  { link: '/rhymes', label: 'Words', match: ['/rhymes', '/dictionary', '/writing'] },
   { link: '/chords', label: 'Music', match: ['/chords'] },
   { link: '/mix', label: 'Mix help', match: ['/mix'] },
   { link: '/settings', label: 'Settings', match: ['/settings'] },

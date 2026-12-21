@@ -1,0 +1,50 @@
+<div class="page">
+  <app-section-nav section="music" />
+  <header>
+    <h1>Ear training</h1>
+  </header>
+  <p class="lede">Short listening quizzes. Play, listen, tap your answer. A new sound every time.</p>
+
+  <main>
+    <aside class="side">
+      <section class="lamp-card" aria-labelledby="quiz-title">
+        <div class="chips" role="group" aria-label="Quiz">
+          @for (z of quizzes; track z.id) {
+            <button type="button" [attr.aria-pressed]="quiz() === z.id" (click)="setQuiz(z.id)">{{ z.name }}</button>
+          }
+        </div>
+
+        <h2 id="quiz-title">{{ info().ask }}</h2>
+        <button type="button" class="listen" [class.on]="playing()" (click)="play()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+          {{ asked() === 0 && !guess() ? 'Play' : 'Play again' }}
+        </button>
+
+        <div class="choices" role="group" aria-label="Answers">
+          @for (c of q().choices; track c) {
+            <button type="button" (click)="answer(c)" [disabled]="!!guess() && c !== guess() && c !== q().answer"
+              [class.right]="!!guess() && c === q().answer" [class.wrong]="guess() === c && c !== q().answer">{{ c }}</button>
+          }
+        </div>
+
+        <p class="result" aria-live="polite">
+          @if (guess()) {
+            @if (guess() === q().answer) { <strong>Right.</strong> It was {{ q().answer }}. } @else { <strong>Not quite.</strong> It was {{ q().answer }}. Play it again to hear it. }
+          }
+        </p>
+        <div class="foot">
+          <p class="score">{{ right() }} of {{ asked() }} right @if (streak() > 1) { · {{ streak() }} in a row }</p>
+          <button type="button" class="next" (click)="next()" [disabled]="!guess()">Next</button>
+        </div>
+        <p class="tip">{{ info().tip }}</p>
+      </section>
+    </aside>
+
+    <article class="read">
+      <app-theory-rows heading="How to train your ear" [rows]="ear" />
+      <app-theory-rows heading="Practice routines" [rows]="practice" />
+    </article>
+  </main>
+</div>
+
+<app-tab-nav />

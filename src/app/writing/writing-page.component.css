@@ -1,0 +1,175 @@
+.lamp-card h2 {
+  font-size: 22px;
+}
+
+/* Form picker: wrapping chips, the picked one inverted chiffon. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.chips button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(141, 119, 95, 0.5);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--chiffon);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chips button[aria-pressed='true'] {
+  border-color: var(--chiffon);
+  background: var(--chiffon);
+  color: var(--mahogany);
+}
+
+/* The form as an energy strip: width = bars, height = energy. */
+.energy {
+  display: flex;
+  gap: 3px;
+  height: 96px;
+  margin: 16px 0 0;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--booth-dark);
+  list-style: none;
+}
+
+.energy li {
+  flex-basis: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.energy .bar {
+  display: block;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--fawn);
+  opacity: 0.85;
+}
+
+.energy .part {
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--fawn);
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+.meta {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--fawn);
+}
+
+.form-text {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.primary {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ruby);
+  color: #f1f0cc;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.defs {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 16px;
+  margin: 12px 0 0;
+}
+
+.defs dt {
+  font-weight: 700;
+}
+
+.defs dd {
+  margin: 0;
+  color: var(--fawn);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.example {
+  display: block;
+  color: var(--chiffon);
+  font-style: italic;
+}
+
+h3 {
+  margin: 24px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+h3 + p,
+.read section > p + .defs,
+.read section > p + p {
+  margin-top: 8px;
+}
+
+.scheme {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--booth-dark);
+}
+
+.scheme figcaption {
+  font-size: 14px;
+  color: var(--fawn);
+  line-height: 1.5;
+}
+
+.scheme figcaption strong {
+  display: block;
+  color: var(--chiffon);
+}
+
+.scheme ol {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scheme li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 3px 0;
+}
+
+/* Same badge as the editor's rhyme letters. */
+.letter {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--copper);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chips button:not([aria-pressed='true']):hover {
+    border-color: var(--fawn);
+  }
+}

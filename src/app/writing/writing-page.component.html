@@ -1,0 +1,75 @@
+<div class="page">
+  <app-section-nav section="words" />
+  <header>
+    <h1>Writing</h1>
+  </header>
+  <p class="lede">How songs are built, how rhyme works, and how words sit on a beat.</p>
+
+  <main>
+    <aside class="side">
+      <section class="lamp-card" id="forms" aria-labelledby="forms-title">
+        <h2 id="forms-title">Song forms</h2>
+        <div class="chips" role="group" aria-label="Form">
+          @for (f of forms; track f.id) {
+            <button type="button" [attr.aria-pressed]="formId() === f.id" (click)="formId.set(f.id)">{{ f.name }}</button>
+          }
+        </div>
+
+        <ol class="energy" [attr.aria-label]="form().name + ', sections in order'">
+          @for (p of form().parts; track $index) {
+            <li [style.flex-grow]="p.bars">
+              <span class="bar" [style.height.px]="p.energy * 12" aria-hidden="true"></span>
+              <span class="part" aria-hidden="true">{{ short(p.name) }}</span>
+              <span class="sr-only">{{ p.name }}, {{ p.bars }} bars, energy {{ p.energy }} of 5</span>
+            </li>
+          }
+        </ol>
+        <p class="meta">{{ bars() }} bars · about {{ length() }} at 90 BPM · bar height is energy</p>
+        <p class="form-text">{{ form().text }}</p>
+        <button type="button" class="primary" (click)="start()">Start a song with this form</button>
+      </section>
+    </aside>
+
+    <nav class="contents" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul>
+        @for (c of contents; track c[0]) { <li><a [href]="'#' + c[0]" (click)="$event.preventDefault(); jump(c[0])">{{ c[1] }}</a></li> }
+      </ul>
+    </nav>
+
+    <article class="read">
+      <section id="parts" aria-labelledby="h-parts">
+        <h2 id="h-parts">The parts of a song</h2>
+        <dl class="defs">
+          @for (p of parts; track p[0]) { <dt>{{ p[0] }}</dt><dd>{{ p[1] }}</dd> }
+        </dl>
+      </section>
+
+      <section id="rhyme" aria-labelledby="h-rhyme">
+        <h2 id="h-rhyme">Rhyme</h2>
+        <p>Rhyme ties lines together and tells the ear a line has ended. There is more than one kind, and the less exact kinds give you far more words to choose from.</p>
+        <dl class="defs">
+          @for (r of rhymeTypes; track r[0]) { <dt>{{ r[0] }}</dt><dd><span class="example">{{ r[1] }}</span> {{ r[2] }}</dd> }
+        </dl>
+        <h3>Rhyme schemes</h3>
+        <p>The scheme is the pattern of which line endings rhyme, written as letters: lines with the same letter rhyme. The lyric editor shows these letters beside your lines as you write.</p>
+        @for (s of schemes; track s.name) {
+          <figure class="scheme">
+            <figcaption><strong>{{ s.name }}</strong> {{ s.text }}</figcaption>
+            <ol>
+              @for (l of s.lines; track $index) { <li><span class="letter" aria-hidden="true">{{ s.letters[$index] }}</span><span>{{ l }}</span></li> }
+            </ol>
+          </figure>
+        }
+        <p class="aside">Find perfect, slant and multi-syllable rhymes on the <a routerLink="/rhymes">Rhymes</a> page.</p>
+      </section>
+
+      <app-theory-rows heading="Lyric craft" [rows]="craft" />
+      <app-theory-rows heading="Words on the beat" [rows]="beat" />
+      <app-theory-rows heading="Arrangement and dynamics" [rows]="arrange" />
+      <p class="aside">The lyric editor's meter view shows where your stresses fall; <a routerLink="/mix">Mix help</a> covers the sound of the finished track.</p>
+    </article>
+  </main>
+</div>
+
+<app-tab-nav />

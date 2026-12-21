@@ -1,0 +1,180 @@
+.lamp-card h2 {
+  font-size: 22px;
+}
+
+.chips,
+.keys,
+.all-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips button,
+.keys button,
+.all-keys button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(141, 119, 95, 0.5);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--chiffon);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.all-keys button {
+  min-width: 52px;
+  padding: 0 10px;
+}
+
+/* Voice type is a view choice: inverted chiffon. The key picked is the record light: ruby. */
+.chips button[aria-pressed='true'] {
+  border-color: var(--chiffon);
+  background: var(--chiffon);
+  color: var(--mahogany);
+}
+
+.keys button[aria-pressed='true'],
+.all-keys button[aria-pressed='true'] {
+  border-color: var(--ruby);
+  background: var(--ruby);
+  color: #f1f0cc;
+}
+
+.keys button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.best {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+
+.ends {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.end {
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--booth-dark);
+}
+
+.end-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fawn);
+  text-align: center;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stepper strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--chiffon);
+}
+
+h3 {
+  margin: 20px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.hint {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--fawn);
+}
+
+.read > section:first-child {
+  padding-top: 32px;
+}
+
+.read h2 + p {
+  margin-top: 8px;
+}
+
+.prog {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--booth-dark);
+  font-size: 20px;
+  font-weight: 800;
+  white-space: pre-wrap;
+}
+
+.use {
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ruby);
+  color: #f1f0cc;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.use:disabled {
+  background: var(--booth-dark);
+  color: var(--fawn);
+  cursor: default;
+}
+
+.capo {
+  flex: none;
+  min-width: 76px;
+  font-weight: 800;
+}
+
+.list .item-text {
+  white-space: pre-wrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chips button:not([aria-pressed='true']):hover,
+  .keys button:not([aria-pressed='true']):hover,
+  .all-keys button:not([aria-pressed='true']):hover {
+    border-color: var(--fawn);
+  }
+
+  .stepper button:hover {
+    background: rgba(241, 240, 204, 0.08);
+  }
+}
+
+@media (min-width: 768px) {
+  .read > section:first-child {
+    padding-top: 0;
+  }
+}

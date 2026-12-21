@@ -1,0 +1,94 @@
+<div class="page">
+  <app-section-nav section="music" />
+  <header>
+    <h1>Keys and capo</h1>
+  </header>
+  <p class="lede">Find keys that suit your voice, move your progression there, and see where to put a capo.</p>
+
+  <main>
+    <aside class="side">
+      <section class="lamp-card" aria-labelledby="voice-title">
+        <h2 id="voice-title">Your voice</h2>
+        <div class="chips" role="group" aria-label="Start from a voice type">
+          @for (v of voices; track v.name) {
+            <button type="button" [attr.aria-pressed]="low() === v.low && high() === v.high" (click)="setVoice(v)">{{ v.name }}</button>
+          }
+        </div>
+
+        <div class="ends">
+          @for (end of ['low', 'high']; track end) {
+            <div class="end" role="group" [attr.aria-label]="end === 'low' ? 'Lowest comfortable note' : 'Highest comfortable note'">
+              <span class="end-label">{{ end === 'low' ? 'Lowest' : 'Highest' }}</span>
+              <div class="stepper">
+                <button type="button" (click)="end === 'low' ? moveLow(-1) : moveHigh(-1)" [attr.aria-label]="'Lower the ' + (end === 'low' ? 'lowest' : 'highest') + ' note'">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+                </button>
+                <strong aria-live="polite">{{ note(end === 'low' ? low() : high()) }}</strong>
+                <button type="button" (click)="end === 'low' ? moveLow(1) : moveHigh(1)" [attr.aria-label]="'Raise the ' + (end === 'low' ? 'lowest' : 'highest') + ' note'">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+        <p class="hint">Each step plays the note: match it to what you can sing.</p>
+
+        <h3>Keys that fit</h3>
+        @if (fits().length) {
+          <ul class="keys">
+            @for (k of byPitch(); track k.pc) {
+              <li>
+                <button type="button" [attr.aria-pressed]="target() === k.pc" (click)="pick(k.pc)">
+                  <strong>{{ keyName(k.pc) }}</strong>
+                  @if (k.pc === best()) { <span class="best">best</span> }
+                </button>
+              </li>
+            }
+          </ul>
+          <p class="hint">@if (range()) { A typical melody in {{ keyName(target()) }} runs {{ range() }}. Tap a key to hear its low note, home chord and high note. } @else { Tap a key to hear it. }</p>
+        } @else {
+          <p class="hint">Widen your range: a typical melody needs about an octave and a half.</p>
+        }
+      </section>
+    </aside>
+
+    <article class="read">
+      <section aria-labelledby="h-transpose">
+        <h2 id="h-transpose">Your progression in {{ keyName(target()) }}</h2>
+        <p>From the <a routerLink="/chords">Chords</a> page, written in {{ keyName(chords.root) }}. Pick any key; the chords keep their shape.</p>
+        <ul class="all-keys" aria-label="Key">
+          @for (pc of [0,1,2,3,4,5,6,7,8,9,10,11]; track pc) {
+            <li><button type="button" [attr.aria-pressed]="target() === pc" (click)="target.set(pc); saved.set(false)">{{ keyName(pc) }}</button></li>
+          }
+        </ul>
+        <p class="prog">{{ progression().join('  ') }}</p>
+        <button type="button" class="use" (click)="useKey()" [disabled]="target() === chords.root || saved()">
+          {{ saved() ? 'Saved as your key' : target() === chords.root ? 'This is your key' : 'Use ' + keyName(target()) + ' on the Chords page' }}
+        </button>
+      </section>
+
+      <section aria-labelledby="h-capo">
+        <h2 id="h-capo">Capo for {{ keyName(target()) }}</h2>
+        @if (capos().length) {
+          <ul class="list">
+            @for (c of capos(); track c.capo) {
+              <li>
+                <span class="capo">{{ c.capo === 0 ? 'No capo' : 'Capo ' + c.capo }}</span>
+                <div>
+                  <p class="item-title">Play {{ keyName(c.shape) }} shapes</p>
+                  <p class="item-text">{{ c.chords.join('  ') }}</p>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p>No open-shape key reaches {{ keyName(target()) }} with a capo up to fret 7. Use barre chords from the <a routerLink="/chords/shapes">Shapes</a> page.</p>
+        }
+      </section>
+
+      <app-theory-rows heading="Choosing a key" [rows]="lessons" />
+    </article>
+  </main>
+</div>
+
+<app-tab-nav />

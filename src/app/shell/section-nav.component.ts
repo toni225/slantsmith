@@ -1,10 +1,10 @@
 import { Component, ElementRef, afterNextRender, computed, inject, input } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
-// The pages inside one tab of the main nav: Words (Rhymes, Dictionary) and Music (Chords, Shapes, Strumming, Lines, Melody, Theory).
+// The pages inside one tab of the main nav: Words (Rhymes, Dictionary, Writing) and Music (Chords, Shapes, Strumming, Lines, Melody, Theory, Ear, Keys).
 const SECTIONS = {
-  words: { label: 'Words', pages: [['/rhymes', 'Rhymes'], ['/dictionary', 'Dictionary']] },
-  music: { label: 'Music', pages: [['/chords', 'Chords'], ['/chords/shapes', 'Shapes'], ['/chords/strumming', 'Strumming'], ['/chords/lines', 'Lines'], ['/chords/melody', 'Melody'], ['/chords/theory', 'Theory']] },
+  words: { label: 'Words', pages: [['/rhymes', 'Rhymes'], ['/dictionary', 'Dictionary'], ['/writing', 'Writing']] },
+  music: { label: 'Music', pages: [['/chords', 'Chords'], ['/chords/shapes', 'Shapes'], ['/chords/strumming', 'Strumming'], ['/chords/lines', 'Lines'], ['/chords/melody', 'Melody'], ['/chords/theory', 'Theory'], ['/chords/ear', 'Ear'], ['/chords/keys', 'Keys']] },
 };
 
 @Component({
