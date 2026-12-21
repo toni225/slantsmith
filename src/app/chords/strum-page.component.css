@@ -1,0 +1,508 @@
+/* Mobile-first. The player (pattern grid + Play) is the one lamp; pattern list and deep dive stack under it.
+   Tablet: player + patterns on the left, deep dive on the right. Desktop: same, more room. */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--mahogany);
+  color: var(--chiffon);
+  overflow: hidden;
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  overflow-y: auto;
+  padding-bottom: 32px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 20px 0; /* 16: the title centres on the 44px back button, landing at the usual 20 */
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
+  border-radius: 12px;
+  color: var(--chiffon);
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+h3 {
+  margin: 20px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fawn);
+}
+
+p {
+  margin: 0;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+main {
+  padding-top: 16px;
+}
+
+/* Player: the lamp. */
+.lamp-card {
+  margin: 0 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(213, 191, 134, 0.16), rgba(213, 191, 134, 0) 70%), var(--lamp-lit);
+  box-shadow: 0 14px 36px rgba(20, 4, 6, 0.6), inset 0 1px 0 rgba(241, 240, 204, 0.08);
+}
+
+.player-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.meta {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--fawn);
+}
+
+.chord {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+
+.chord-label {
+  font-size: 12px;
+  color: var(--fawn);
+}
+
+.chord strong {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The pattern: one column per slot, beats brighter, the slot sounding ruby. 16 slots fit at 320px. */
+.grid {
+  --n: 8;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 2px;
+  margin: 16px 0 0;
+  padding: 8px 4px;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--booth-dark);
+}
+
+.grid li {
+  display: grid;
+  grid-template-rows: 14px 32px 18px;
+  justify-items: center;
+  align-items: center;
+  border-radius: 8px;
+  color: var(--chiffon);
+  transition: background-color 0.06s linear;
+}
+
+.grid li:not(.beat) {
+  color: var(--fawn);
+}
+
+.grid li.rest {
+  color: var(--dim-warm);
+}
+
+.grid li.now {
+  background: var(--ruby);
+  color: #f1f0cc;
+}
+
+.accent {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.stroke {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 32px;
+}
+
+.stroke svg {
+  width: min(24px, 100%);
+  height: 24px;
+}
+
+.bass {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.count {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ruby);
+  color: #f1f0cc;
+}
+
+.tempo {
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(141, 119, 95, 0.5);
+  border-radius: 22px;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--chiffon);
+}
+
+.tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.bpm {
+  min-width: 64px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--fawn);
+  font-variant-numeric: tabular-nums;
+}
+
+.bpm strong {
+  font-size: 16px;
+  color: var(--chiffon);
+}
+
+.hint {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--fawn);
+}
+
+.hint a {
+  color: var(--chiffon);
+  font-weight: 700;
+}
+
+/* Pattern list. */
+.patterns,
+.dive {
+  padding: 0 20px;
+}
+
+.patterns {
+  margin-top: 24px;
+}
+
+.patterns ul {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pattern {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid rgba(141, 119, 95, 0.5);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--chiffon);
+  text-align: left;
+}
+
+.pattern[aria-pressed='true'] {
+  background: var(--chiffon);
+  border-color: var(--chiffon);
+  color: var(--mahogany);
+}
+
+.p-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.p-meta {
+  font-size: 13px;
+  color: var(--fawn);
+  align-self: center;
+}
+
+.p-notation {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--fawn);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pattern[aria-pressed='true'] .p-meta,
+.pattern[aria-pressed='true'] .p-notation {
+  color: var(--mahogany);
+  opacity: 0.75;
+}
+
+/* Deep dive. */
+.dive {
+  margin-top: 32px;
+  max-width: 68ch;
+}
+
+.dive > h2 + .feel {
+  margin-top: 8px;
+}
+
+.feel {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.steps,
+.mistakes {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  line-height: 1.55;
+}
+
+.steps li + li,
+.mistakes li + li {
+  margin-top: 6px;
+}
+
+.start {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--fawn);
+}
+
+.basics-title {
+  margin-top: 32px;
+}
+
+.rows {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li {
+  border-bottom: 1px solid rgba(141, 119, 95, 0.35);
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  color: var(--chiffon);
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.row-title {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--fawn);
+  transition: transform 0.15s ease-out;
+}
+
+details[open] .chevron {
+  transform: rotate(90deg);
+}
+
+details > :not(summary) {
+  margin-bottom: 16px;
+  color: var(--fawn);
+}
+
+details p {
+  line-height: 1.6;
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+}
+
+.legend dt {
+  font-weight: 700;
+  color: var(--chiffon);
+  white-space: nowrap;
+}
+
+.legend dd {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--chiffon);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pattern:not([aria-pressed='true']):hover {
+    border-color: var(--fawn);
+  }
+
+  summary:hover .row-title,
+  .back:hover {
+    color: var(--fawn);
+  }
+
+  .tool:not(:disabled):hover {
+    background: rgba(241, 240, 204, 0.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid li,
+  .chevron {
+    transition: none;
+  }
+}
+
+/* Tablet: player and patterns on the left, the deep dive reads on the right. */
+@media (min-width: 768px) {
+  .page {
+    max-width: 760px;
+    padding: 0 24px 32px;
+  }
+
+  .page header {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .page main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .page .lamp-card {
+    margin: 0;
+  }
+
+  .page .patterns {
+    grid-column: 1;
+    padding: 0;
+  }
+
+  .page .dive {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+    padding: 0;
+  }
+}
+
+/* Desktop: more room, two-up pattern list. */
+@media (min-width: 1024px) {
+  .page {
+    max-width: 1100px;
+    padding: 0 32px 32px;
+  }
+
+  .page main {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: 40px;
+  }
+
+  .page .patterns ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

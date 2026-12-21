@@ -76,6 +76,20 @@
     </section>
 
     <section class="genres" aria-labelledby="genre-h">
+      <a routerLink="/chords/strumming" class="strum-link">
+        <span class="row-main">
+          <span class="row-title">Strumming patterns</span>
+          <span class="row-sub">Hear 11 patterns over your chords, with how to play each</span>
+        </span>
+        <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <a routerLink="/chords/theory" class="strum-link">
+        <span class="row-main">
+          <span class="row-title">Music theory</span>
+          <span class="row-sub">Scales, intervals, what chords do, modes, all playable</span>
+        </span>
+        <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
       <h2 id="genre-h">Start from a genre</h2>
       <ul class="rows">
         @for (g of genres; track g.id) {

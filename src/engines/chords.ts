@@ -60,6 +60,12 @@ export const DIATONIC: Record<Mode, string[]> = {
   minor: ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII'],
 };
 
+// The 7 notes of a key with their semitones above the tonic: C major -> C D E F G A B.
+export function scaleNotes(root: number, mode: Mode): { name: string; semis: number }[] {
+  const names = spelling(root, mode);
+  return SCALE[mode].map((s) => ({ name: names[(root + s) % 12], semis: s }));
+}
+
 // The numeral for a chord whose root is `semis` above the key's tonic, in or out of the key: lets the
 // circle of fifths play all 24 major and minor chords. Out-of-key roots are written flat for major chords
 // and sharp for minor ones (Bb, Eb, but F#m, C#m), the way players usually name them.

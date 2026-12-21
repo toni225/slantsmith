@@ -1,0 +1,156 @@
+<div class="page">
+  <header>
+    <a routerLink="/chords" class="back" aria-label="Back to Chords">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <h1>Strumming</h1>
+  </header>
+
+  <main>
+    <section class="lamp-card player" aria-labelledby="now-title" #player>
+      <div class="player-head">
+        <div>
+          <h2 id="now-title">{{ pattern().name }}</h2>
+          <p class="meta">{{ pattern().meter }} · {{ pattern().level }}@if (pattern().swing) { · swung}</p>
+        </div>
+        <p class="chord">
+          <span class="chord-label">Strumming</span>
+          <strong>{{ chordName() }}</strong>
+        </p>
+      </div>
+
+      <ol class="grid" [style.--n]="slots().length" [attr.aria-label]="'Pattern, ' + slots().length + ' slots a bar'">
+        @for (s of slots(); track $index) {
+          <li [class.beat]="s.onBeat" [class.now]="now() === $index" [class.rest]="s.stroke === '-'">
+            <span class="sr-only">{{ (s.count || 'between') + ': ' + arrowName[s.stroke] + (s.accent ? ', accented' : '') }}</span>
+            <span class="accent" aria-hidden="true">{{ s.accent ? '>' : '' }}</span>
+            <span class="stroke" aria-hidden="true">
+              @switch (s.stroke) {
+                @case ('D') { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg> }
+                @case ('U') { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M6 10l6-6 6 6"/></svg> }
+                @case ('X') { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg> }
+                @case ('B') { <span class="bass">B</span> }
+                @default { <span class="dot"></span> }
+              }
+            </span>
+            <span class="count" aria-hidden="true">{{ s.count }}</span>
+          </li>
+        }
+      </ol>
+
+      <div class="transport">
+        <button type="button" class="play" (click)="toggle()" [attr.aria-label]="playing() ? 'Stop' : 'Play pattern'">
+          @if (playing()) {
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          } @else {
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+          }
+        </button>
+        <div class="tempo" role="group" aria-label="Tempo, beats per minute">
+          <button type="button" class="tool" (click)="tempo(-1)" [disabled]="bpm() <= bpmMin" aria-label="Slower">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <span class="bpm"><strong>{{ bpm() }}</strong> BPM</span>
+          <button type="button" class="tool" (click)="tempo(1)" [disabled]="bpm() >= bpmMax" aria-label="Faster">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+        <p class="hint">
+          @if (chords.progression.length > 1) { One bar per chord of your progression. } @else { Pick chords on the <a routerLink="/chords">Chords</a> page to strum them here. }
+        </p>
+      </div>
+    </section>
+
+    <section class="patterns" aria-labelledby="patterns-title">
+      <h2 id="patterns-title">Patterns</h2>
+      <ul>
+        @for (p of patterns; track p.id) {
+          <li>
+            <button type="button" class="pattern" [attr.aria-pressed]="p.id === id()" (click)="pick(p, player)">
+              <span class="p-name">{{ p.name }}</span>
+              <span class="p-meta">{{ p.meter }} · {{ p.level }}</span>
+              <span class="p-notation" aria-hidden="true">{{ glyphs(p) }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="dive" aria-labelledby="dive-title">
+      <h2 id="dive-title">Deep dive: {{ pattern().name }}</h2>
+      <p class="feel">{{ pattern().feel }}</p>
+      <h3>Heard in</h3>
+      <p>{{ pattern().heardIn }}</p>
+      <h3>How to play it</h3>
+      <ol class="steps">
+        @for (step of pattern().how; track $index) { <li>{{ step }}</li> }
+      </ol>
+      <h3>Watch out for</h3>
+      <ul class="mistakes">
+        @for (m of pattern().mistakes; track $index) { <li>{{ m }}</li> }
+      </ul>
+      <p class="start">Start at {{ pattern().bpm }} BPM. Speed up by 5 only when four bars in a row feel easy.</p>
+
+      <h2 class="basics-title">Strumming basics</h2>
+      <ul class="rows">
+        <li>
+          <details>
+            <summary><span class="row-title">Reading the pattern</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <dl class="legend">
+              <dt>↓ Down</dt><dd>Strum toward the floor, from the thickest string.</dd>
+              <dt>↑ Up</dt><dd>Strum back toward the ceiling; the top three or four strings are enough.</dd>
+              <dt>× Chuck</dt><dd>Strum with the strings muted by your fretting hand: a click, no notes.</dd>
+              <dt>B Bass</dt><dd>Pick only the chord's lowest note.</dd>
+              <dt>· Miss</dt><dd>Keep the hand moving but pass over the strings.</dd>
+              <dt>&gt; Accent</dt><dd>Hit this strum harder than the rest.</dd>
+            </dl>
+            <p>The numbers under the pattern are how you count it. Bright columns are the beats you would tap your foot to.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Keep the hand moving</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>Your strumming hand works like a pendulum: down on every beat, up on every "&amp;", whether it touches the strings or not. Patterns are made by choosing when to miss, not by changing the motion. That is why a missed strum still sits in the pattern, and why the timing stays steady when the pattern gets busy.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Accents and dynamics</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>Most of a strum's feel is in which strums are loud. Leaning on 2 and 4 sounds like rock; leaning on 1 sounds like a march or a waltz. Play verses softer, with fewer strings, and open up for the chorus: the same pattern, a bigger song.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Muting and chucks</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>Two ways to stop the strings. Fretting-hand mute: ease off the pressure (keep touching the strings) and strum for a dry click; that is the chuck in funk and reggae. Palm mute: rest the edge of your strumming hand on the strings by the bridge; the notes still sound, but short and thick, the classic rock-verse chug.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Swing and shuffle</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>Straight eighths split each beat in half. Swung eighths split it long-short, about two thirds and one third, so every "&amp;" lands late. Any pattern here can be swung; the blues shuffle plays it that way. Listen for it in blues, jazz and a lot of country.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Changing chords in time</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>The last strum before a change can be a loose, open one: lift your fingers on the final "&amp;" and let the open strings ring while you move. Nobody hears it in a full song, and it keeps the beat from stalling. Practise the change alone, then with the pattern, slowly.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">A ten-minute practice plan</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <ol class="steps">
+              <li>Two minutes of straight eighths on one chord with Play running.</li>
+              <li>Three minutes on today's pattern, one chord, at the starting tempo.</li>
+              <li>Three minutes on the pattern over your progression.</li>
+              <li>Two minutes playing along with a song that uses it.</li>
+            </ol>
+          </details>
+        </li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<app-tab-nav />

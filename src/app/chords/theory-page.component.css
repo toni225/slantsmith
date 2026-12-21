@@ -1,0 +1,492 @@
+/* A reading page with one instrument. Phone: one column (key card, contents, text). Tablet up: the key card
+   in its own column, staying in view while the text scrolls beside it (when the screen is tall enough). */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--mahogany);
+  color: var(--chiffon);
+  overflow: hidden;
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  overflow-y: auto;
+  padding-bottom: 32px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 20px 0;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
+  border-radius: 12px;
+  color: var(--chiffon);
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+p {
+  margin: 0;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--chiffon);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.lede {
+  padding: 8px 20px 0;
+  color: var(--fawn);
+}
+
+main {
+  padding-top: 16px;
+}
+
+/* The key card: the lamp. */
+.lamp-card {
+  margin: 0 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(213, 191, 134, 0.16), rgba(213, 191, 134, 0) 70%), var(--lamp-lit);
+  box-shadow: 0 14px 36px rgba(20, 4, 6, 0.6), inset 0 1px 0 rgba(241, 240, 204, 0.08);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.card-head h2 {
+  font-size: 22px;
+}
+
+.play,
+.hear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ruby);
+  color: #f1f0cc;
+}
+
+.hear {
+  background: transparent;
+  border: 1px solid var(--copper);
+  color: var(--chiffon);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--booth-dark);
+}
+
+.segmented button {
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fawn);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.keys button {
+  height: 44px;
+  border: 1px solid var(--copper);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--chiffon);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Selected key/mode = the record light, as on the Chords page. */
+.segmented button[aria-pressed='true'],
+.keys button[aria-pressed='true'] {
+  background: var(--ruby);
+  border-color: var(--ruby);
+  color: #f1f0cc;
+}
+
+/* Piano: same colours in both themes; the key's notes lit ivory (out-of-key keys dimmed), the root dotted, the note sounding ruby. */
+.piano {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 16px;
+}
+
+.white {
+  fill: #8d775f;
+  stroke: #29080c;
+  stroke-width: 1;
+}
+
+.white.in {
+  fill: #f1f0cc;
+}
+
+.black {
+  fill: #29080c;
+}
+
+.black.in {
+  fill: #d5bf86;
+  stroke: #29080c;
+}
+
+.white.on,
+.black.on {
+  fill: var(--ruby);
+}
+
+.root-dot {
+  fill: #29080c;
+}
+
+.root-dot.dark {
+  fill: #f1f0cc;
+}
+
+.root-dot.on {
+  fill: #f1f0cc;
+}
+
+.degrees {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.degrees li {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+  border-radius: 8px;
+  background: var(--booth-dark);
+}
+
+.degrees strong {
+  font-size: 16px;
+}
+
+.degrees span {
+  font-size: 12px;
+  color: var(--fawn);
+  font-variant-numeric: tabular-nums;
+}
+
+.steps-line {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.muted {
+  color: var(--fawn);
+  font-weight: 500;
+}
+
+.card-sub {
+  margin: 20px 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.key-chords {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key-chords button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  padding: 6px 2px;
+  border: 1px solid rgba(141, 119, 95, 0.5);
+  border-radius: 12px;
+  background: var(--booth-dark);
+  color: var(--chiffon);
+  line-height: 1.25;
+}
+
+.key-chords button[aria-pressed='true'] {
+  background: var(--ruby);
+  border-color: var(--ruby);
+  color: #f1f0cc;
+}
+
+.key-chords .num,
+.key-chords .job {
+  font-size: 12px;
+  color: var(--fawn);
+}
+
+.key-chords button[aria-pressed='true'] .num,
+.key-chords button[aria-pressed='true'] .job {
+  color: #f1f0cc;
+}
+
+.key-chords strong {
+  font-size: 15px;
+}
+
+/* Contents: wrapping link chips. */
+.contents {
+  padding: 24px 20px 0;
+}
+
+.contents ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(141, 119, 95, 0.5);
+  border-radius: 22px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* The reading column. */
+.read {
+  padding: 0 20px;
+}
+
+.read section {
+  padding-top: 32px;
+  scroll-margin-top: 8px;
+}
+
+.read section > p + p,
+.read section > p + .defs,
+.read section > .defs + p {
+  margin-top: 12px;
+}
+
+.read h2 + p {
+  margin-top: 8px;
+}
+
+.list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(141, 119, 95, 0.35);
+}
+
+.item-title {
+  font-weight: 700;
+}
+
+.item-title .muted {
+  margin-left: 6px;
+  font-size: 14px;
+}
+
+.item-text {
+  color: var(--fawn);
+  font-size: 15px;
+}
+
+.numerals {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fawn);
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.defs {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 12px 0 0;
+}
+
+.defs dt {
+  font-weight: 700;
+}
+
+.defs dd {
+  margin: 0;
+  color: var(--fawn);
+  line-height: 1.55;
+}
+
+.aside {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--fawn);
+}
+
+.tips {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+.tips li {
+  text-wrap: pretty;
+}
+
+.tips li + li {
+  margin-top: 8px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--chiffon);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back:hover,
+  .contents a:hover {
+    color: var(--fawn);
+  }
+
+  .keys button:not([aria-pressed='true']):hover,
+  .key-chords button:not([aria-pressed='true']):hover,
+  .hear:hover {
+    border-color: var(--fawn);
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    max-width: 760px;
+    padding: 0 24px 32px;
+  }
+
+  .page header,
+  .page .lede {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .page main {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .page .side {
+    grid-row: 1 / span 2;
+  }
+
+  .page .lamp-card {
+    margin: 0;
+  }
+
+  .page .contents {
+    grid-column: 2;
+    padding: 0;
+  }
+
+  .page .read {
+    grid-column: 2;
+    padding: 0;
+  }
+
+  .page .keys {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Keep the key card in view while reading, when the screen is tall enough to hold all of it. */
+@media (min-width: 768px) and (min-height: 820px) {
+  .page .side {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page {
+    max-width: 1100px;
+    padding: 0 32px 32px;
+  }
+
+  .page main {
+    grid-template-columns: 380px minmax(0, 68ch);
+    column-gap: 48px;
+  }
+}

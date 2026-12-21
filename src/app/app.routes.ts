@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 import { ChordsPageComponent } from './chords/chords-page.component';
+import { StrumPageComponent } from './chords/strum-page.component';
+import { TheoryPageComponent } from './chords/theory-page.component';
 import { DictionaryPageComponent } from './dictionary/dictionary-page.component';
 import { MixPageComponent } from './mix/mix-page.component';
 import { RhymePageComponent } from './rhyme/rhyme-page.component';
@@ -16,6 +18,8 @@ export const routes: Routes = [
   { path: 'rhymes', component: RhymePageComponent },
   { path: 'dictionary', component: DictionaryPageComponent },
   { path: 'chords', component: ChordsPageComponent },
+  { path: 'chords/strumming', component: StrumPageComponent },
+  { path: 'chords/theory', component: TheoryPageComponent },
   { path: 'mix', component: MixPageComponent },
   { path: 'settings', component: SettingsPageComponent },
 ];
