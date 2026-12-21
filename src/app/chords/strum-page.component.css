@@ -28,18 +28,9 @@ header {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 16px 20px 0; /* 16: the title centres on the 44px back button, landing at the usual 20 */
+  padding: 16px 20px 0;
 }
 
-.back {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-left: -12px;
-  border-radius: 12px;
-  color: var(--chiffon);
-}
 
 h1 {
   margin: 0;
@@ -436,8 +427,7 @@ details p {
     border-color: var(--fawn);
   }
 
-  summary:hover .row-title,
-  .back:hover {
+  summary:hover .row-title {
     color: var(--fawn);
   }
 

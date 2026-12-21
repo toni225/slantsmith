@@ -2,6 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TabNavComponent } from '../shell/tab-nav.component';
+import { SectionNavComponent } from '../shell/section-nav.component';
 import { DIATONIC, chordFor, scaleNotes, spelling, type Mode } from '../../engines/chords';
 import { CADENCES, INTERVALS, JOBS, JOB_NOTE, MODES, PROGRESSIONS, steps, type Example, type ModeInfo } from './theory';
 
@@ -19,7 +20,7 @@ const hz = (semisFromC4: number) => 440 * 2 ** ((semisFromC4 - 9) / 12);
 
 @Component({
   selector: 'app-theory-page',
-  imports: [NgTemplateOutlet, RouterLink, TabNavComponent],
+  imports: [NgTemplateOutlet, RouterLink, SectionNavComponent, TabNavComponent],
   templateUrl: './theory-page.component.html',
   styleUrl: './theory-page.component.css',
 })

@@ -5,6 +5,7 @@ import type { WordEntry } from '../rhyme/rhyme-protocol';
 import { RhymeModelService } from '../rhyme/rhyme-model.service';
 import { SettingsService } from '../settings/settings.service';
 import { TabNavComponent } from '../shell/tab-nav.component';
+import { SectionNavComponent } from '../shell/section-nav.component';
 
 const POS_NAME: Record<PartOfSpeech, string> = { n: 'Noun', v: 'Verb', a: 'Adjective', r: 'Adverb' };
 const POS_SHORT: Record<PartOfSpeech, string> = { n: 'n.', v: 'v.', a: 'adj.', r: 'adv.' };
@@ -14,7 +15,7 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
 // Read it like a book: pages of words by letter, flip to the word before or after, or open a random word.
 @Component({
   selector: 'app-dictionary-page',
-  imports: [RouterLink, TabNavComponent],
+  imports: [RouterLink, SectionNavComponent, TabNavComponent],
   templateUrl: './dictionary-page.component.html',
   styleUrl: './dictionary-page.component.css',
 })

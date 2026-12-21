@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TabNavComponent } from '../shell/tab-nav.component';
+import { SectionNavComponent } from '../shell/section-nav.component';
 import { chordFor, chordFrequencies, type Mode } from '../../engines/chords';
 import { PATTERNS, barSeconds, slotTimes, slots, type Slot, type StrumPattern } from '../../engines/strum';
 
@@ -8,7 +9,7 @@ const STORE_KEY = 'slantsmith.strum';
 const [BPM_MIN, BPM_MAX, BPM_STEP] = [40, 200, 5];
 
 // The Chords page's key and progression, so the strum plays the writer's own chords. Broken data = C major, I.
-function chordsState(): { root: number; mode: Mode; progression: string[] } {
+export function chordsState(): { root: number; mode: Mode; progression: string[] } {
   const fresh = { root: 0, mode: 'major' as Mode, progression: ['I'] };
   try {
     const s = JSON.parse(localStorage.getItem('slantsmith.chords') ?? '{}');
@@ -36,7 +37,7 @@ const ARROW: Record<string, string> = { D: 'Down', U: 'Up', X: 'Muted chuck', B:
 
 @Component({
   selector: 'app-strum-page',
-  imports: [RouterLink, TabNavComponent],
+  imports: [RouterLink, SectionNavComponent, TabNavComponent],
   templateUrl: './strum-page.component.html',
   styleUrl: './strum-page.component.css',
 })

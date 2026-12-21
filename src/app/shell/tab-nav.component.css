@@ -1,4 +1,4 @@
-/* Matches design/screens/Songs.dc.html etc.'s bottom tab bar. */
+/* Phone and tablet: a bottom bar of five. Desktop: a side rail (body gets matching left padding in styles.css). */
 :host {
   flex-shrink: 0;
   display: block;
@@ -6,9 +6,9 @@
 
 nav {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   background: var(--booth-dark);
-  padding: 6px 4px max(22px, env(safe-area-inset-bottom));
+  padding: 6px 8px max(22px, env(safe-area-inset-bottom));
   border-top: 1px solid rgba(141, 119, 95, 0.25);
 }
 
@@ -21,9 +21,18 @@ a {
   min-height: 44px;
   color: var(--dim-warm);
   text-decoration: none;
-  font-size: 11px; /* six labels on a 360px phone; "Dictionary" is the widest */
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* The selected place: label fawn and bold, icon on a soft pill so it reads at a glance. */
+a svg {
+  width: 52px;
+  height: 28px;
+  padding: 2px 14px;
+  border-radius: 14px;
+  transition: background-color 0.15s ease-out;
 }
 
 a.active {
@@ -31,6 +40,42 @@ a.active {
   font-weight: 700;
 }
 
+a.active svg {
+  background: rgba(213, 191, 134, 0.16);
+  color: var(--chiffon);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--chiffon);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+
 @media (hover: hover) and (pointer: fine) {
   a:not(.active):hover { color: var(--chiffon); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a svg { transition: none; }
+}
+
+@media (min-width: 1024px) {
+  nav {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 5;
+    width: 96px;
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 8px;
+    padding: 20px 8px;
+    border-top: 0;
+    border-right: 1px solid rgba(141, 119, 95, 0.25);
+  }
+
+  a {
+    padding: 8px 0;
+  }
 }

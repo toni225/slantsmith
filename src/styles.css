@@ -79,3 +79,8 @@ input[type='checkbox']:checked {
 @media (hover: hover) and (pointer: fine) {
   input[type='checkbox']:not(:checked):hover { border-color: var(--fawn); }
 }
+
+/* Desktop: the main nav is a side rail (tab-nav.component.css); every page sits to its right. */
+@media (min-width: 1024px) {
+  body { padding-left: 96px; }
+}

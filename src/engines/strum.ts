@@ -146,7 +146,7 @@ export const PATTERNS: StrumPattern[] = [
 ];
 
 // Counts for a meter and slot count: 1 & 2 &, 1 e & a, or 1 2 3 4 5 6 for 6/8.
-function counts(meter: Meter, n: number): string[] {
+export function counts(meter: Meter, n: number): string[] {
   if (meter === '6/8') return Array.from({ length: n }, (_, i) => String(i + 1));
   const per = n / BEATS[meter];
   const sub = per === 4 ? ['', 'e', '&', 'a'] : per === 2 ? ['', '&'] : [''];
@@ -161,7 +161,7 @@ export function slots(p: StrumPattern): Slot[] {
 }
 
 /** Start of each slot in seconds from the start of the bar. bpm counts the meter's beats (6/8: the two big beats). */
-export function slotTimes(p: StrumPattern, bpm: number): number[] {
+export function slotTimes(p: Pick<StrumPattern, 'meter' | 'notation' | 'swing'>, bpm: number): number[] {
   const n = p.notation.split(/\s+/).length, per = n / BEATS[p.meter], beat = 60 / bpm;
   return Array.from({ length: n }, (_, i) => {
     const b = Math.floor(i / per), k = i % per;
@@ -170,6 +170,6 @@ export function slotTimes(p: StrumPattern, bpm: number): number[] {
   });
 }
 
-export function barSeconds(p: StrumPattern, bpm: number): number {
+export function barSeconds(p: Pick<StrumPattern, 'meter'>, bpm: number): number {
   return (BEATS[p.meter] * 60) / bpm;
 }

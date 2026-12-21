@@ -2,6 +2,7 @@ import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, vi
 import { RouterLink } from '@angular/router';
 import { SongStorageService } from '../songs/song-storage.service';
 import { TabNavComponent } from '../shell/tab-nav.component';
+import { SectionNavComponent } from '../shell/section-nav.component';
 import { DIATONIC, EXTENSIONS, chordFor, chordFrequencies, extend, numeralAt, type Extension, type Mode } from '../../engines/chords';
 import { GENRES, type Preset } from './genres';
 
@@ -40,7 +41,7 @@ function saved(): { root: number; mode: Mode; progression: string[]; bpm: number
 
 @Component({
   selector: 'app-chords-page',
-  imports: [RouterLink, TabNavComponent],
+  imports: [RouterLink, SectionNavComponent, TabNavComponent],
   templateUrl: './chords-page.component.html',
   styleUrl: './chords-page.component.css',
 })

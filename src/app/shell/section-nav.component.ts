@@ -1,0 +1,54 @@
+import { Component, computed, input } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+
+// The pages inside one tab of the main nav: Words (Rhymes, Dictionary) and Music (Chords, Strumming, Lines, Theory).
+const SECTIONS = {
+  words: { label: 'Words', pages: [['/rhymes', 'Rhymes'], ['/dictionary', 'Dictionary']] },
+  music: { label: 'Music', pages: [['/chords', 'Chords'], ['/chords/strumming', 'Strumming'], ['/chords/lines', 'Lines'], ['/chords/theory', 'Theory']] },
+};
+
+@Component({
+  selector: 'app-section-nav',
+  imports: [RouterLink, RouterLinkActive],
+  template: `
+    <nav [attr.aria-label]="data().label + ' pages'">
+      @for (p of data().pages; track p[0]) {
+        <a [routerLink]="p[0]" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null">{{ p[1] }}</a>
+      }
+    </nav>
+  `,
+  styles: `
+    :host { display: block; padding: 12px 20px 0; }
+    :host(.in-header) { padding: 0; }
+    nav {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--booth-dark);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    a {
+      flex: 1 0 auto;
+      display: grid;
+      place-items: center;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      color: var(--fawn);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    a.active { background: var(--chiffon); color: var(--mahogany); }
+    a:focus-visible { outline: 2px solid var(--chiffon); outline-offset: -2px; }
+    @media (hover: hover) and (pointer: fine) { a:not(.active):hover { color: var(--chiffon); } }
+    @media (min-width: 768px) { :host(:not(.in-header)) { padding: 16px 0 0; } nav { display: inline-flex; } a { flex: 0 0 auto; padding: 0 18px; } }
+  `,
+})
+export class SectionNavComponent {
+  readonly section = input.required<'words' | 'music'>();
+  readonly data = computed(() => SECTIONS[this.section()]);
+}

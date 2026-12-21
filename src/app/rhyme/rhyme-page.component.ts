@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, isDevMode, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TabNavComponent } from '../shell/tab-nav.component';
+import { SectionNavComponent } from '../shell/section-nav.component';
 import { SettingsService } from '../settings/settings.service';
 import { QuickRhymeBarComponent } from './quick-rhyme-bar.component';
 import { RhymeModelService } from './rhyme-model.service';
@@ -14,7 +15,7 @@ const PANEL_QUERY = '(min-width: 768px)';
 
 @Component({
   selector: 'app-rhyme-page',
-  imports: [QuickRhymeBarComponent, RhymeSheetComponent, TabNavComponent],
+  imports: [QuickRhymeBarComponent, RhymeSheetComponent, SectionNavComponent, TabNavComponent],
   templateUrl: './rhyme-page.component.html',
   styleUrl: './rhyme-page.component.css',
 })

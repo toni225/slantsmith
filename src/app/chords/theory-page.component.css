@@ -31,15 +31,6 @@ header {
   padding: 16px 20px 0;
 }
 
-.back {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-left: -12px;
-  border-radius: 12px;
-  color: var(--chiffon);
-}
 
 h1 {
   margin: 0;
@@ -416,7 +407,6 @@ main {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .back:hover,
   .contents a:hover {
     color: var(--fawn);
   }

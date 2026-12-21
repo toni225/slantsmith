@@ -1,0 +1,154 @@
+<div class="page">
+  <app-section-nav section="music" />
+  <header>
+    <h1>Guitar and bass lines</h1>
+  </header>
+
+  <main>
+    <section class="lamp-card player" aria-labelledby="now-title" #player>
+      <div class="segmented" role="group" aria-label="Instrument">
+        @for (i of instruments; track i) {
+          <button type="button" [attr.aria-pressed]="instrument() === i" (click)="setInstrument(i)">{{ i === 'bass' ? 'Bass' : 'Guitar' }}</button>
+        }
+      </div>
+
+      <div class="player-head">
+        <div>
+          <h2 id="now-title">{{ pattern().name }}</h2>
+          <p class="meta">{{ pattern().meter }} · {{ pattern().level }}@if (pattern().swing) { · swung}</p>
+        </div>
+        <p class="chord">
+          <span class="chord-label">Over</span>
+          <strong>{{ chordName() }}</strong>
+        </p>
+      </div>
+
+      <div class="tab" [style.--n]="bar().length" [style.--s]="strings().length" role="img" [attr.aria-label]="'Tab for ' + pattern().name + ' over ' + chordName()">
+        <div class="names" aria-hidden="true">
+          @for (s of strings().slice().reverse(); track $index) { <span>{{ s }}</span> }
+          <span></span>
+        </div>
+        @for (slot of bar(); track $index) {
+          <div class="col" [class.beat]="slot.onBeat" [class.now]="now() === $index" aria-hidden="true">
+            @for (f of slot.frets; track $index) {
+              <span class="cell">@if (f !== null) {<b>{{ f }}</b>}</span>
+            }
+            <span class="count">{{ slot.count }}</span>
+          </div>
+        }
+      </div>
+      <ol class="sr-only" aria-label="Notes in order">
+        @for (slot of bar(); track $index) { <li>{{ slot.label }}</li> }
+      </ol>
+
+      <div class="transport">
+        <button type="button" class="play" (click)="toggle()" [attr.aria-label]="playing() ? 'Stop' : 'Play line'">
+          @if (playing()) {
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          } @else {
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+          }
+        </button>
+        <div class="tempo" role="group" aria-label="Tempo, beats per minute">
+          <button type="button" class="tool" (click)="tempo(-1)" [disabled]="bpm() <= bpmMin" aria-label="Slower">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <span class="bpm"><strong>{{ bpm() }}</strong> BPM</span>
+          <button type="button" class="tool" (click)="tempo(1)" [disabled]="bpm() >= bpmMax" aria-label="Faster">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+        <p class="hint">
+          @if (chords.progression.length > 1) { One bar per chord of your progression; the tab follows each chord. } @else { Pick chords on the <a routerLink="/chords">Chords</a> page to play lines over them. }
+        </p>
+      </div>
+    </section>
+
+    <section class="patterns" aria-labelledby="patterns-title">
+      <h2 id="patterns-title">{{ instrument() === 'bass' ? 'Bass lines' : 'Guitar riffs' }}</h2>
+      <ul>
+        @for (p of list(); track p.id) {
+          <li>
+            <button type="button" class="pattern" [attr.aria-pressed]="p.id === id()" (click)="pick(p, player)">
+              <span class="p-name">{{ p.name }}</span>
+              <span class="p-meta">{{ p.level }}</span>
+              <span class="p-notation" aria-hidden="true">{{ p.notation.split(' ').join('  ') }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="dive" aria-labelledby="dive-title">
+      <h2 id="dive-title">Deep dive: {{ pattern().name }}</h2>
+      <p class="feel">{{ pattern().feel }}</p>
+      <h3>Heard in</h3>
+      <p>{{ pattern().heardIn }}</p>
+      <h3>How to play it</h3>
+      <ol class="steps">
+        @for (step of pattern().how; track $index) { <li>{{ step }}</li> }
+      </ol>
+      <h3>Watch out for</h3>
+      <ul class="mistakes">
+        @for (m of pattern().mistakes; track $index) { <li>{{ m }}</li> }
+      </ul>
+      <p class="start">Start at {{ pattern().bpm }} BPM. Speed up by 5 only when four bars in a row feel easy.</p>
+
+      <h2 class="basics-title">Line basics</h2>
+      <ul class="rows">
+        <li>
+          <details>
+            <summary><span class="row-title">Reading tab</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>Each line is a string, the thinnest at the top, as if you looked down at the guitar on your lap. A number is the fret to press; 0 is the open string. Numbers stacked in one column are played together. Read left to right, one column per count.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">The pattern names</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <dl class="legend">
+              <dt>R</dt><dd>The root, the note the chord is named after.</dd>
+              <dt>3, 5</dt><dd>The third and fifth of the chord. The third follows the chord: lower on a minor chord.</dd>
+              <dt>6, b7, 8</dt><dd>The sixth, flat seventh and octave (the root again, higher).</dd>
+              <dt>+</dt><dd>An octave higher.</dd>
+              <dt>R.5</dt><dd>Two notes together, here a power chord.</dd>
+              <dt>&gt;</dt><dd>One fret below the next chord's root: a step into it.</dd>
+              <dt>-</dt><dd>A rest.</dd>
+            </dl>
+            <p>Because the patterns use these names instead of fixed notes, every one fits any chord: the tab redraws for each chord of your progression.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Lock in with the drums</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>A bass line works when it lands with the kick drum; a guitar riff when it sits with the snare and hi-hat. Before adding notes, clap the kick pattern and play only the roots on it. That alone is a usable bass part.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Bass and guitar together</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>Give each instrument its own space. If the bass is busy (walking, funk), keep the guitar simple and short; if the guitar riff is the hook, the bass can sit on roots. Two busy parts in the same range turn to mud.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Muting: the quiet skill</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <p>Clean lines come from stopping strings you aren't playing. Rest spare fingers lightly on the strings around the note, and lift a fretting finger just enough to stop a note when the next one starts. On bass, the picking hand's thumb can rest on the string below.</p>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary><span class="row-title">Write your own</span><svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+            <ol class="steps">
+              <li>Start with roots on beat 1 of each chord.</li>
+              <li>Add the fifth or octave to fill a beat.</li>
+              <li>Pick one spot (the last beat before a change) for a step or approach note.</li>
+              <li>Repeat it until it feels like part of the song, then change one thing for the chorus.</li>
+            </ol>
+          </details>
+        </li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<app-tab-nav />
