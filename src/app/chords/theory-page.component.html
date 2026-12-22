@@ -36,9 +36,12 @@
         <div class="segmented view" role="group" aria-label="Show on">
           <button type="button" [attr.aria-pressed]="view() === 'piano'" (click)="view.set('piano')">Piano</button>
           <button type="button" [attr.aria-pressed]="view() === 'guitar'" (click)="view.set('guitar')">Guitar</button>
+          <button type="button" [attr.aria-pressed]="view() === 'bass'" (click)="view.set('bass')">Bass</button>
         </div>
         @if (view() === 'guitar') {
           <app-fretboard class="neck" [pcs]="pcs()" [root]="root()" [names]="spelled()" [lit]="litGuitar()" />
+        } @else if (view() === 'bass') {
+          <app-fretboard class="neck" [pcs]="pcs()" [root]="root()" [names]="spelled()" [lit]="litBass()" [tuning]="bassTuning" />
         } @else {
         <svg class="piano" viewBox="0 0 280 64" aria-hidden="true">
           @for (k of piano().white; track $index) {
@@ -234,6 +237,21 @@
           <li><strong>Scale boxes.</strong> Players learn a scale as a four-fret box covering all six strings, one finger a fret, then five boxes that link up the neck. The minor pentatonic box with the root under your first finger on the low E is where most riffs and solos start.</li>
           <li><strong>Chords are the same shapes moved.</strong> The open C, A, G, E and D shapes slide up the neck as barre chords (the CAGED idea). See every shape for every chord on the <a routerLink="/chords/shapes">Shapes</a> page.</li>
           <li><strong>The capo changes the key, not the shapes.</strong> Capo 2 with G shapes sounds in A. Handy for matching a singer's range without learning new chords.</li>
+        </ul>
+      </section>
+
+      <section id="bass" aria-labelledby="h-bass">
+        <h2 id="h-bass">On the bass</h2>
+        <p>A bass has the guitar's four low strings (E A D G), an octave lower, and its job is different: it plays one note at a time and joins the rhythm to the harmony. Switch the key card to <button type="button" class="inline" (click)="view.set('bass'); jump('key-title')">Bass</button> to see the key on four strings; every example then plays two octaves below the piano.</p>
+        <ul class="tips">
+          <li><strong>The bass decides the chord.</strong> Whatever note is lowest is what the ear hears as the chord's root. Play E under a C chord and it sounds like C over E, not plain C. So the root on beat 1 of each chord change is the bass player's first rule.</li>
+          <li><strong>Lock with the kick drum.</strong> Bass and kick are one instrument to the listener. Play your notes where the kick hits and rest where it rests; a busy line over a sparse kick sounds loose.</li>
+          <li><strong>Every string is a fourth apart.</strong> No B-string jog: one shape works anywhere on the neck. The octave is two strings up and two frets higher; the fifth is one string up, two frets higher; the fourth is straight across.</li>
+          <li><strong>Root, fifth, octave.</strong> These three notes fit every major and minor chord, so they're the safest notes after the root. Root-fifth is country and folk, root-octave is disco and dance.</li>
+          <li><strong>Thirds name the chord.</strong> The major third (one string up, one fret lower) or minor third (one string up, two frets lower) tells the ear major or minor. Use it on purpose: on a sus or power chord it fights the guitar.</li>
+          <li><strong>Approach notes.</strong> A note a half step below or above the next chord's root, on the last eighth before the change, pulls the ear into it. A walking line does this every bar.</li>
+          <li><strong>Leave space.</strong> Notes that stop matter as much as notes that start. Muting a note short (lifting the fretting finger) is what makes a line groove. Hold long notes under slow songs, short ones under busy drums.</li>
+          <li><strong>Stay low and out of the way.</strong> Below the guitar's range is the bass's room. Fills go in the gaps between vocal lines, not over them. Try the lines on the <a routerLink="/chords/lines">Lines</a> page in any progression.</li>
         </ul>
       </section>
     </article>

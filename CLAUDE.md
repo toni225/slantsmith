@@ -371,3 +371,10 @@ Six features asked for, built one phase at a time so each can be tested: (1) han
 - `src/app/chords/reading-page.css`: the shared reading layout (page, lamp card, contents chips, reading column, lists, sr-only, tablet/desktop grid) used by the three new pages via `styleUrls`. Theory and Melody keep their own copies.
 - Section nav: Words has Writing; Music has Ear and Keys (eight pages, scrolls on a phone and tablet-narrow). `test/ear-keys.test.ts`.
 - Audit: detector clean on all three (fixed one straggler line). Checked at 360/375/768/1440 and the light theme. A test song made by "Start a song" was deleted after.
+
+## Bass theory and audit fixes (2026-12-22)
+
+- **Bass on the Theory page**: the key card's view switch is Piano / Guitar / Bass. Bass shows the key on four strings (`app-fretboard` gained a `tuning` input; `BASS_TUNING = [28, 33, 38, 43]` in `src/engines/guitar.ts`) and plays every example two octaves below the piano (`OCTAVE_DROP`). New "On the bass" section: the bass decides the chord, lock with the kick, all fourths, root/fifth/octave, thirds, approach notes, space, range.
+- **Audit**: detector clean on all 14 pages. Fixed: `var(--chiffon)` text on ruby (Songs "New song", empty-state button, Takes "Save", rhyme tabs, Settings segments and switch knob, ::selection) turned 2.2:1 in paper light, now the fixed `#f1f0cc`; browser-grey placeholders now fawn (global); one-word last lines (global `text-wrap: pretty` on p/dd/li); Strumming and Lines' first-screen column overflow (player and pattern list now one sticky `.side` column that scrolls inside; Theory, Melody and the reading pages too, at any screen height).
+- Earlier "accepted" items fixed too: Words and Music tabs reopen the last page used there (`slantsmith.lastPage.*`, `href()` in `tab-nav.component.ts`); Melody degree buttons are 44px wide at 360px; Strumming and Lines queue bars 1.5 s ahead (`AHEAD`), so a hidden tab's late timers no longer cut the sound (the playhead still updates late there).
+

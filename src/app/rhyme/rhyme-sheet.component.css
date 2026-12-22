@@ -177,7 +177,7 @@
 
 .tab.active {
   background: var(--ruby);
-  color: var(--chiffon);
+  color: #f1f0cc;
 }
 
 .filters {

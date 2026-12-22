@@ -36,9 +36,13 @@ body {
   font-family: Manrope, system-ui, sans-serif;
 }
 
-::selection { background: var(--ruby); color: var(--chiffon); }
+::selection { background: var(--ruby); color: #f1f0cc; }
 :focus-visible { outline: 2px solid var(--fawn); outline-offset: 2px; }
 button { font-family: inherit; }
+/* Placeholders in fawn, not the browser's grey (3.4:1 on paper light). */
+::placeholder { color: var(--fawn); opacity: 1; }
+/* No one-word last lines in body text. */
+p, dd, li, figcaption { text-wrap: pretty; }
 
 /* Scrolling stays enabled everywhere; the scrollbar itself is just not drawn. */
 :root {

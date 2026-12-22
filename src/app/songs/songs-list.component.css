@@ -104,7 +104,7 @@ h1 {
   border-radius: 22px;
   border: 0;
   background: var(--ruby);
-  color: var(--chiffon);
+  color: #f1f0cc;
   font-size: 15px;
   font-weight: 700;
   display: flex;
@@ -339,7 +339,7 @@ main {
   border-radius: 14px;
   border: 0;
   background: var(--ruby);
-  color: var(--chiffon);
+  color: #f1f0cc;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;

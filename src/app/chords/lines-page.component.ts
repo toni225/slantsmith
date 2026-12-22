@@ -25,6 +25,8 @@ function saved(): { instrument: Instrument; id: string; bpm: number | null } {
   }
 }
 
+const AHEAD = 1.5; // seconds of audio kept queued
+
 @Component({
   selector: 'app-lines-page',
   imports: [RouterLink, TabNavComponent, SectionNavComponent, TheoryRowsComponent],
@@ -58,7 +60,7 @@ export class LinesPageComponent {
 
   private ctx?: AudioContext;
   private out?: GainNode; // one per Play, so Stop silences notes already scheduled
-  private timers: ReturnType<typeof setTimeout>[] = [];
+  private readonly timers = new Set<ReturnType<typeof setTimeout>>(); // pending, so Stop can cancel every one
 
   constructor() {
     effect(() => localStorage.setItem(STORE_KEY, JSON.stringify({ id: this.id(), bpm: this.bpm() })));
@@ -114,16 +116,21 @@ export class LinesPageComponent {
     this.schedule(this.ctx.currentTime + 0.05, 0);
   }
 
+  private later(fn: () => void, ms: number) {
+    const id = setTimeout(() => { this.timers.delete(id); fn(); }, Math.max(0, ms));
+    this.timers.add(id);
+  }
+
   stop() {
     this.timers.forEach(clearTimeout);
-    this.timers = [];
+    this.timers.clear();
     this.out?.disconnect();
     this.out = undefined;
     this.playing.set(false);
     this.now.set(-1);
   }
 
-  // shortcut: timers queue the next bar, and browsers slow timers in a hidden tab, so playback stutters there; same as Strumming.
+  // Bars are queued AHEAD seconds before they sound: a hidden tab runs timers up to ~1 s late, and the notes are already on the audio clock by then.
   private schedule(at: number, chord: number) {
     const ctx = this.ctx!, p = this.pattern(), bpm = this.bpm();
     const slots = this.barFor(chord), times = slotTimes(p, bpm);
@@ -131,11 +138,10 @@ export class LinesPageComponent {
     slots.forEach((s, i) => {
       const len = (times[i + 1] ?? barSeconds(p, bpm)) - times[i];
       s.notes.forEach((m) => this.pluck(m, at + times[i], p.instrument === 'bass' ? len * 0.92 : Math.max(len, 0.7), s.notes.length));
-      this.timers.push(setTimeout(() => { if (i === 0) this.chordNow.set(chord % this.chords.progression.length); this.now.set(i); }, lead + times[i] * 1000));
+      this.later(() => { if (i === 0) this.chordNow.set(chord % this.chords.progression.length); this.now.set(i); }, lead + times[i] * 1000);
     });
     const next = at + barSeconds(p, bpm);
-    this.timers = this.timers.slice(-slots.length);
-    this.timers.push(setTimeout(() => this.schedule(next, chord + 1), (next - ctx.currentTime - 0.1) * 1000));
+    this.later(() => this.schedule(next, chord + 1), (next - ctx.currentTime - AHEAD) * 1000);
   }
 
   // A plucked string: sawtooth through a low-pass, a fast attack and a decay. Bass is darker and cut short like a muted note.

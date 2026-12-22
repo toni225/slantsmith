@@ -95,7 +95,7 @@ Creative north star: **the lamp on the music stand**. A dark studio at night; th
 
 Studio dark is the default. Mahogany is the page, booth-dark the chrome (tab bar, quick-rhyme bar, inputs), lamp-lit the one focused surface. Chiffon is lyric and body text (14.2:1 on mahogany); fawn is labels, counts and secondary text (9.1:1); dim-warm is unlit lyrics (5.8:1). Faded copper is for borders and icons only (3.9:1, never text).
 
-Ruby is the record light, and only that: the tapped word, the saved dot, primary buttons, the selected tab. Never ruby text on mahogany (2.2:1).
+Ruby is the record light, and only that: the tapped word, the saved dot, primary buttons, the selected tab. Never ruby text on mahogany (2.2:1). Text or a knob on ruby is always the fixed light chiffon `#f1f0cc`, never `var(--chiffon)` (that flips to mahogany in paper light: 2.2:1).
 
 Paper light swaps the ground to chiffon, text to mahogany, labels to ruby (6.3:1) and dim text to paper-dim (6.7:1).
 
@@ -140,7 +140,9 @@ Radii grow with size: 6 px badges, 12 px controls, 14 px primary buttons, 20 px 
 - **Section nav**: the pages inside Words (Rhymes, Dictionary, Writing) and Music (Chords, Shapes, Strumming, Lines, Melody, Theory, Ear, Keys). A segmented row on booth-dark above the page title, 44px links, the current page inverted chiffon (not ruby). Full width on phone, sized to its content from tablet.
 - **Lines page** (`/chords/lines`): the player is the lamp card: Bass/Guitar segmented control (selected inverted chiffon), pattern name and the chord it plays over, then a tab staff on booth-dark: string names at the left, copper hairline strings (thinnest on top), fret numbers in chiffon bold, counts under, beats brighter, the slot sounding a ruby column. Round ruby Play, tempo stepper. Pattern list, deep dive and basics rows as on Strumming.
 - **Chord diagram**: an SVG chord box, strings vertical, chiffon nut (or an "Nfr" label up the neck), × and o above, chiffon finger dots with the finger number in mahogany, the barre a rounded bar.
-- **Fretboard**: frets 0-12, high E on top, copper frets, fawn strings, inlay dots; a note in the set is an outlined dot with its name, the root filled chiffon, a note sounding ruby. Scrolls sideways on a phone (min 580px wide) so the labels stay legible.
+- **Fretboard**: frets 0-12, highest string on top (six for guitar, four for bass via `tuning`), copper frets, fawn strings, inlay dots; a note in the set is an outlined dot with its name, the root filled chiffon, a note sounding ruby. Scrolls sideways on a phone (min 580px wide) so the labels stay legible.
+- **Sticky side column**: on Strumming, Lines, Theory, Melody and the reading pages, from tablet the lamp-card column sticks at 16px and scrolls inside itself when taller than the screen (12px inner padding keeps the card's shadow).
+- **Placeholders** are fawn everywhere (`styles.css`); body text uses `text-wrap: pretty`.
 - **Shapes page** (`/chords/shapes`): lamp card = root keys (selected ruby), the chord name large with formula and notes, its shapes as diagram buttons (the one sounding outlined ruby); beside it a grid of every chord type for the root (selected inverted chiffon). Theory rows below.
 - **Melody page** (`/chords/melody`): lamp card = seven degree buttons (number, note, what it does), the picked one inverted chiffon, the one sounding ruby, its description under. Examples are rows with a round play button, name, the degrees one chunk per bar (never broken mid-bar) and a line of text. Same reading layout as Music theory.
 - **Writing page** (`/writing`): lamp card = form chips (picked one inverted chiffon), an energy strip on booth-dark (fawn bars, width = bars, height = energy, initials under), a ruby "Start a song with this form" button. Rhyme schemes as booth-dark cards with the editor's letter badges.

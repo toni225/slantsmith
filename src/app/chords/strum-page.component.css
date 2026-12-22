@@ -458,9 +458,19 @@ details p {
   .page main {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
     column-gap: 24px;
     align-items: start;
+  }
+
+  /* Player and pattern list stay in view while the deep dive scrolls; they scroll inside if taller than the screen. */
+  .page .side {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 64px - 32px); /* minus the bottom tab bar */
+    overflow-y: auto;
+    scrollbar-width: none;
+    margin: 0 -12px;
+    padding: 0 12px 24px; /* room for the lamp card's shadow inside the scroll box */
   }
 
   .page .lamp-card {
@@ -468,13 +478,10 @@ details p {
   }
 
   .page .patterns {
-    grid-column: 1;
     padding: 0;
   }
 
   .page .dive {
-    grid-column: 2;
-    grid-row: 1 / span 2;
     margin-top: 0;
     padding: 0;
   }
@@ -485,6 +492,10 @@ details p {
   .page {
     max-width: 1100px;
     padding: 0 32px 32px;
+  }
+
+  .page .side {
+    max-height: calc(100dvh - 32px); /* the nav is a side rail here */
   }
 
   .page main {

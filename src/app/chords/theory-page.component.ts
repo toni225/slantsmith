@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TabNavComponent } from '../shell/tab-nav.component';
 import { SectionNavComponent } from '../shell/section-nav.component';
 import { FretboardComponent } from './fretboard.component';
+import { BASS_TUNING } from '../../engines/guitar';
 import { DIATONIC, chordFor, scaleNotes, spelling, type Mode } from '../../engines/chords';
 import { CADENCES, INTERVALS, JOBS, JOB_NOTE, MODES, PROGRESSIONS, steps, type Example, type ModeInfo } from './theory';
 
@@ -18,6 +19,8 @@ function savedKey(): { root: number; mode: Mode } {
 }
 
 const hz = (semisFromC4: number) => 440 * 2 ** ((semisFromC4 - 9) / 12);
+
+const OCTAVE_DROP = { piano: 0, guitar: 12, bass: 24 }; // where each instrument sounds, in half steps below the piano view
 
 @Component({
   selector: 'app-theory-page',
@@ -35,7 +38,7 @@ export class TheoryPageComponent {
   readonly contents = [
     ['notes', 'Notes and steps'], ['intervals', 'Intervals'], ['scales', 'Scales and keys'], ['chords', 'Building chords'],
     ['jobs', 'What chords do'], ['cadences', 'Cadences'], ['progressions', 'Progressions'], ['modes', 'Modes'],
-    ['borrowed', 'Borrowed chords and key changes'], ['rhythm', 'Rhythm and meter'], ['melody', 'Melody over chords'], ['guitar', 'On the guitar'],
+    ['borrowed', 'Borrowed chords and key changes'], ['rhythm', 'Rhythm and meter'], ['melody', 'Melody over chords'], ['guitar', 'On the guitar'], ['bass', 'On the bass'],
   ];
 
   private readonly start = savedKey();
@@ -55,11 +58,13 @@ export class TheoryPageComponent {
     return `${spelling(rr, other)[rr]} ${other}`;
   });
 
-  readonly view = signal<'piano' | 'guitar'>('piano');
+  readonly view = signal<'piano' | 'guitar' | 'bass'>('piano');
+  readonly bassTuning = BASS_TUNING;
   readonly pcs = computed(() => this.scale().map((n) => (this.root() + n.semis) % 12));
   readonly spelled = computed(() => spelling(this.root(), this.mode()));
   // A guitar sounds an octave below the piano view: middle C on the keys is C3 on the neck.
   readonly litGuitar = computed(() => this.sounding().map((s) => s + 48));
+  readonly litBass = computed(() => this.sounding().map((s) => s + 36)); // a bass sounds two octaves below the piano view
 
   readonly playing = signal(''); // id of what is sounding, for button state
   readonly sounding = signal<number[]>([]); // piano keys (semitones from C4) sounding now
@@ -104,7 +109,7 @@ export class TheoryPageComponent {
     const t0 = this.ctx.currentTime + 0.05;
     this.playing.set(id);
     steps.forEach((keys, i) => {
-      keys.forEach((k) => this.tone(hz(this.view() === 'guitar' ? k - 12 : k), t0 + i * len, len * 1.1, keys.length));
+      keys.forEach((k) => this.tone(hz(k - OCTAVE_DROP[this.view()]), t0 + i * len, len * 1.1, keys.length));
       this.timers.push(setTimeout(() => this.sounding.set(keys), 50 + i * len * 1000));
     });
     this.timers.push(setTimeout(() => this.stop(), 50 + steps.length * len * 1000 + 300));

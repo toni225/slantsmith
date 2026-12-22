@@ -37,6 +37,8 @@ function savedStrum(): { id: string; bpm: number | null } {
 
 const ARROW: Record<string, string> = { D: 'Down', U: 'Up', X: 'Muted chuck', B: 'Bass note', '-': 'Miss' };
 
+const AHEAD = 1.5; // seconds of audio kept queued
+
 @Component({
   selector: 'app-strum-page',
   imports: [RouterLink, SectionNavComponent, TabNavComponent, TheoryRowsComponent],
@@ -64,7 +66,7 @@ export class StrumPageComponent {
 
   private ctx?: AudioContext;
   private out?: GainNode; // one per Play, so Stop silences the bar already scheduled
-  private timers: ReturnType<typeof setTimeout>[] = [];
+  private readonly timers = new Set<ReturnType<typeof setTimeout>>(); // pending, so Stop can cancel every one
 
   constructor() {
     effect(() => localStorage.setItem(STORE_KEY, JSON.stringify({ id: this.id(), bpm: this.bpm() })));
@@ -99,16 +101,21 @@ export class StrumPageComponent {
     this.bar(this.ctx.currentTime + 0.05, 0);
   }
 
+  private later(fn: () => void, ms: number) {
+    const id = setTimeout(() => { this.timers.delete(id); fn(); }, Math.max(0, ms));
+    this.timers.add(id);
+  }
+
   stop() {
     this.timers.forEach(clearTimeout);
-    this.timers = [];
+    this.timers.clear();
     this.out?.disconnect();
     this.out = undefined;
     this.playing.set(false);
     this.now.set(-1);
   }
 
-  // shortcut: timers drive the next bar, and browsers slow timers in a hidden tab, so playback stutters there; move to an AudioWorklet clock if that matters.
+  // Bars are queued AHEAD seconds before they sound: a hidden tab runs timers up to ~1 s late, and the notes are already on the audio clock by then.
   // Schedules one bar on the audio clock, lights each slot as it sounds, then queues the next bar.
   // Tempo or pattern changes take effect from the next bar.
   private bar(at: number, chord: number) {
@@ -119,11 +126,10 @@ export class StrumPageComponent {
     const lead = (at - ctx.currentTime) * 1000;
     s.forEach((slot, i) => {
       this.strum(slot, notes, at + times[i], i === 0);
-      this.timers.push(setTimeout(() => { this.now.set(i); if (i === 0) this.chordNow.set(chord % prog.length); }, lead + times[i] * 1000));
+      this.later(() => { this.now.set(i); if (i === 0) this.chordNow.set(chord % prog.length); }, lead + times[i] * 1000);
     });
     const next = at + barSeconds(p, bpm);
-    this.timers = this.timers.slice(-s.length);
-    this.timers.push(setTimeout(() => this.bar(next, chord + 1), (next - ctx.currentTime - 0.1) * 1000));
+    this.later(() => this.bar(next, chord + 1), (next - ctx.currentTime - AHEAD) * 1000);
   }
 
   // A plucked string per note, spread a few ms apart in the strum's direction. Up-strums hit the top four

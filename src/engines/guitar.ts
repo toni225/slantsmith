@@ -3,6 +3,7 @@
 // Strings run low E to high E. A fret of -1 is a string not played; finger 0 is open or not played.
 
 export const TUNING = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4 (MIDI)
+export const BASS_TUNING = [28, 33, 38, 43]; // E1 A1 D2 G2: the guitar's four low strings, an octave down
 export const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 
 export interface Quality { id: string; label: string; intervals: number[]; formula: string }

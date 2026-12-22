@@ -85,8 +85,8 @@ main {
 .degrees {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
-  margin: 12px 0 0;
+  gap: 2px;
+  margin: 12px -6px 0; /* into the card padding, so each button is 44px wide on a 360px phone */
   padding: 0;
   list-style: none;
 }
@@ -302,10 +302,22 @@ main {
   }
 }
 
-@media (min-width: 768px) and (min-height: 700px) {
+/* The lamp card stays in view while reading; it scrolls inside itself when taller than the screen. */
+@media (min-width: 768px) {
   .page .side {
     position: sticky;
     top: 16px;
+    max-height: calc(100dvh - 64px - 32px); /* minus the bottom tab bar */
+    overflow-y: auto;
+    scrollbar-width: none;
+    margin: 0 -12px;
+    padding: 0 12px 24px; /* room for the lamp card's shadow inside the scroll box */
+  }
+}
+
+@media (min-width: 1024px) {
+  .page .side {
+    max-height: calc(100dvh - 32px); /* the nav is a side rail here */
   }
 }
 

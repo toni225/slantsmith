@@ -127,6 +127,7 @@ main {
 
 /* Piano/Guitar is a view, not the record light: inverted chiffon like other selected chips. */
 .view { margin-top: 16px; }
+.segmented.view { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .segmented.view button[aria-pressed='true'] { border-color: var(--chiffon); background: var(--chiffon); color: var(--mahogany); }
 .neck { margin-top: 12px; }
 .inline {
@@ -477,11 +478,22 @@ main {
   }
 }
 
-/* Keep the key card in view while reading, when the screen is tall enough to hold all of it. */
-@media (min-width: 768px) and (min-height: 820px) {
+/* The lamp card stays in view while reading; it scrolls inside itself when taller than the screen. */
+@media (min-width: 768px) {
   .page .side {
     position: sticky;
     top: 16px;
+    max-height: calc(100dvh - 64px - 32px); /* minus the bottom tab bar */
+    overflow-y: auto;
+    scrollbar-width: none;
+    margin: 0 -12px;
+    padding: 0 12px 24px; /* room for the lamp card's shadow inside the scroll box */
+  }
+}
+
+@media (min-width: 1024px) {
+  .page .side {
+    max-height: calc(100dvh - 32px); /* the nav is a side rail here */
   }
 }
 

@@ -154,7 +154,7 @@ label.row {
 
 .segment.active {
   background: var(--ruby);
-  color: var(--chiffon);
+  color: #f1f0cc;
 }
 
 .segment input {
@@ -194,7 +194,7 @@ label.row {
 
 .switch.on .knob {
   left: 23px;
-  background: var(--chiffon);
+  background: #f1f0cc; /* fixed light chiffon: ruby always pairs with it */
 }
 
 /* FR-33: full backup, from Settings.dc.html / ImportError.dc.html. */
