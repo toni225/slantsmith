@@ -45,11 +45,15 @@
       <svg class="wheel" viewBox="0 0 320 320" role="group" aria-label="Circle of fifths. Enter plays a chord, double-click or Shift+Enter adds it.">
         @for (c of wheel().ring; track $index) {
           <g class="seg" role="button" tabindex="0" [class.minor]="c.minor" [class.long]="c.symbol.length > 5" [class.in-key]="c.inKey" [class.home]="c.home" [class.lit]="lit() === c.numeral"
-             [attr.aria-label]="c.symbol + ', ' + c.numeral + (c.inKey ? ', in key' : '')"
+             [attr.aria-label]="c.symbol + ', ' + c.numeral + (c.inKey ? ', in key' : '') + (c.guest ? ', in the key you are mixing in' : '')"
              (click)="press(c.numeral, $event)" (dblclick)="add(c.numeral)" (keydown.enter)="hear(c.numeral)" (keydown.shift.enter)="add(c.numeral); $event.stopPropagation()">
             <path [attr.d]="c.d" />
             <text [attr.x]="c.tx" [attr.y]="c.ty">{{ c.symbol }}</text>
           </g>
+        }
+        <!-- The key being mixed in, outlined on top so no wedge covers its dashes. -->
+        @for (c of wheel().ring; track $index) {
+          @if (c.guest) { <path [attr.d]="c.d" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4" pointer-events="none" /> }
         }
         <g class="seg in-key dim" role="button" tabindex="0" [class.lit]="lit() === wheel().dim.numeral"
            [attr.aria-label]="wheel().dim.symbol + ', ' + wheel().dim.numeral + ', in key'"
@@ -58,7 +62,9 @@
           <text x="160" y="160">{{ wheel().dim.symbol }}</text>
         </g>
       </svg>
-      <p class="hint">Bright chords belong to {{ keys()[root()] }} {{ mode() }}. The faint ones are borrowed from other keys. They still play.</p>
+      <p class="hint">Bright chords belong to {{ keys()[root()] }} {{ mode() }}. The faint ones are borrowed from other keys. They still play.@if (guest() >= 0) { Dashed chords belong to the key you are mixing in.}</p>
+
+      <app-key-mix [root]="root()" [mode]="mode()" [(picked)]="guest" (hear)="demo($event)" (append)="replace(progression().concat($event))" />
 
       <h2 id="colour-h">Colour</h2>
       <div class="colours" role="group" aria-labelledby="colour-h">
@@ -76,36 +82,39 @@
       </div>
     </section>
 
-    <section class="genres" aria-labelledby="genre-h">
-      <h2 id="genre-h">Start from a genre</h2>
-      <ul class="rows">
-        @for (g of genres; track g.id) {
-          <li>
-            <details>
-              <summary>
-                <span class="row-main">
-                  <span class="row-title">{{ g.name }}</span>
-                  <span class="row-sub">{{ g.presets.length }} {{ g.presets.length === 1 ? 'progression' : 'progressions' }}</span>
-                </span>
-                <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-              </summary>
-              <p class="tip">{{ g.tip }}</p>
-              <ul class="presets">
-                @for (p of g.presets; track $index) {
-                  <li>
-                    <div class="preset-text">
-                      <span class="preset-chords">{{ presetSymbols(p) }}</span>
-                      <span class="preset-num">{{ presetNumerals(p) }}{{ p.mode === 'minor' ? ' (minor)' : '' }}</span>
-                      @if (p.note) { <span class="preset-note">{{ p.note }}</span> }
-                    </div>
-                    <button type="button" (click)="load(p)" [attr.aria-label]="'Use ' + presetNumerals(p) + ' from ' + g.name">Use</button>
-                  </li>
-                }
-              </ul>
-            </details>
-          </li>
-        }
-      </ul>
+    <section class="genres" aria-label="Build a progression">
+      <app-build-up [root]="root()" [mode]="mode()" [progression]="progression()" [playing]="playing()" [canUndo]="canUndo()" (add)="add($event); hear($event)" (change)="replace($event)" (undo)="undo()" />
+      @for (l of lists; track l.id) {
+        <h2 [id]="l.id">{{ l.title }}</h2>
+        <ul class="rows">
+          @for (g of l.items; track g.id) {
+            <li>
+              <details>
+                <summary>
+                  <span class="row-main">
+                    <span class="row-title">{{ g.name }}</span>
+                    <span class="row-sub">{{ g.presets.length }} {{ l.unit }}{{ g.presets.length === 1 ? '' : 's' }}</span>
+                  </span>
+                  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </summary>
+                <p class="tip">{{ g.tip }}</p>
+                <ul class="presets">
+                  @for (p of g.presets; track $index) {
+                    <li>
+                      <div class="preset-text">
+                        <span class="preset-chords">{{ presetSymbols(p) }}</span>
+                        <span class="preset-num">{{ presetNumerals(p) }}{{ p.mode === 'minor' ? ' (minor)' : '' }}</span>
+                        @if (p.note) { <span class="preset-note">{{ p.note }}</span> }
+                      </div>
+                      <button type="button" (click)="load(p)" [attr.aria-label]="'Use ' + presetNumerals(p) + ' from ' + g.name">Use</button>
+                    </li>
+                  }
+                </ul>
+              </details>
+            </li>
+          }
+        </ul>
+      }
 
       <app-theory-rows heading="Chord theory" [rows]="lessons" />
     </section>

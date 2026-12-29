@@ -50,7 +50,7 @@ export class ShapesPageComponent {
   }
 
   label(v: Voicing) {
-    return v.kind === 'Open' ? 'Open' : `${v.kind}, fret ${v.base}`;
+    return v.kind === 'Open' ? 'Open' : `${v.kind}, fret ${Math.min(...v.frets.filter((f) => f > 0))}`;
   }
 
   pick(id: string, card?: HTMLElement) {

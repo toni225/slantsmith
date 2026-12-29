@@ -5,7 +5,10 @@ import { TabNavComponent } from '../shell/tab-nav.component';
 import { SectionNavComponent } from '../shell/section-nav.component';
 import { TheoryRowsComponent } from './theory-rows.component';
 import { CHORD_LESSONS } from './lessons';
-import { DIATONIC, EXTENSIONS, chordFor, chordFrequencies, extend, numeralAt, type Extension, type Mode } from '../../engines/chords';
+import { KeyMixComponent } from './key-mix.component';
+import { BuildUpComponent } from './build-up.component';
+import { KEY_MIXES, TECHNIQUES } from './progressions';
+import { DIATONIC, EXTENSIONS, chordFor, chordFrequencies, extend, keyMix, numeralAt, type Extension, type Mode } from '../../engines/chords';
 import { GENRES, type Preset } from './genres';
 
 const KEYS: Record<Mode, string[]> = {
@@ -43,12 +46,15 @@ function saved(): { root: number; mode: Mode; progression: string[]; bpm: number
 
 @Component({
   selector: 'app-chords-page',
-  imports: [RouterLink, SectionNavComponent, TabNavComponent, TheoryRowsComponent],
+  imports: [BuildUpComponent, KeyMixComponent, RouterLink, SectionNavComponent, TabNavComponent, TheoryRowsComponent],
   templateUrl: './chords-page.component.html',
   styleUrl: './chords-page.component.css',
 })
 export class ChordsPageComponent {
-  readonly genres = GENRES;
+  readonly lists = [
+    { id: 'tech-h', title: 'Progression techniques', unit: 'example', items: TECHNIQUES },
+    { id: 'genre-h', title: 'Start from a genre', unit: 'progression', items: GENRES },
+  ];
   readonly lessons = CHORD_LESSONS;
   readonly modes: Mode[] = ['major', 'minor'];
   readonly extensions = EXTENSIONS;
@@ -66,6 +72,10 @@ export class ChordsPageComponent {
   readonly shown = signal<string | null>(null); // the last chord heard, for the notes readout
   readonly playing = signal(-1); // index in progression while Play runs
   readonly copied = signal(false);
+  readonly guest = signal(-1); // index of the key being mixed in (KEY_MIXES), outlined on the circle
+  // Every edit of the progression goes through edit(), so each one can be undone.
+  private readonly history = signal<{ mode: Mode; progression: string[] }[]>([]);
+  readonly canUndo = computed(() => this.history().length > 0);
   readonly keyOpen = signal(false);
   readonly selected = signal(-1); // index of the chord picked in the progression, to move or remove
   readonly sent = signal(''); // "Put into Verse 1", shown briefly after sending chords to a song
@@ -79,6 +89,8 @@ export class ChordsPageComponent {
   // diminished chord in the middle. Chords of the key are marked; the rest still play (borrowed chords).
   readonly wheel = computed(() => {
     const mode = this.mode();
+    const g = KEY_MIXES[mode][this.guest()];
+    const guest = new Set(g ? keyMix(g.semis, g.mode, mode).chords : []);
     const cell = (i: number, minor: boolean) => {
       const pc = (i * 7 + (minor ? 9 : 0)) % 12;
       const base = numeralAt(pc - this.root(), minor, mode);
@@ -92,7 +104,7 @@ export class ChordsPageComponent {
       const [tx, ty] = pt((ro + ri) / 2, i * 30).split(' ');
       return {
         numeral, symbol: this.symbol(numeral), minor, tx, ty,
-        inKey: DIATONIC[mode].includes(base), home: pc === this.root() && minor === (mode === 'minor'),
+        inKey: DIATONIC[mode].includes(base), guest: guest.has(base), home: pc === this.root() && minor === (mode === 'minor'),
         d: `M${pt(ro, a0)}A${ro} ${ro} 0 0 1 ${pt(ro, a1)}L${pt(ri, a1)}A${ri} ${ri} 0 0 0 ${pt(ri, a0)}Z`,
       };
     };
@@ -179,11 +191,35 @@ export class ChordsPageComponent {
 
   setMode(m: Mode) {
     if (m === this.mode()) return;
-    this.stop();
-    this.mode.set(m);
+    this.edit(() => [], m); // numerals mean different chords in the other mode
+    this.guest.set(-1);
     this.shown.set(null);
     this.selected.set(-1);
-    this.progression.set([]); // numerals mean different chords in the other mode
+  }
+
+  private edit(fn: (p: string[]) => string[], mode: Mode = this.mode()) {
+    const before = { mode: this.mode(), progression: this.progression() };
+    if (before.progression.length || mode === before.mode) this.history.update((h) => [...h.slice(-49), before]);
+    this.mode.set(mode);
+    this.progression.update(fn);
+  }
+
+  // Swap in a whole new progression (a longer version, or one with another key's chords on the end).
+  replace(p: string[]) {
+    this.stop();
+    this.selected.set(-1);
+    this.edit(() => p);
+  }
+
+  undo() {
+    const last = this.history().at(-1);
+    if (!last) return;
+    this.stop();
+    this.selected.set(-1);
+    this.history.update((h) => h.slice(0, -1));
+    if (last.mode !== this.mode()) this.guest.set(-1);
+    this.mode.set(last.mode);
+    this.progression.set(last.progression);
   }
 
   // One tap only plays (hear); a double tap adds. The two clicks of a double tap have already played it.
@@ -203,7 +239,7 @@ export class ChordsPageComponent {
     const j = i + dir;
     if (i < 0 || j < 0 || j >= this.progression().length) return;
     this.stop();
-    this.progression.update((p) => {
+    this.edit((p) => {
       const q = [...p];
       [q[i], q[j]] = [q[j], q[i]];
       return q;
@@ -266,7 +302,7 @@ export class ChordsPageComponent {
     this.dragDx.set(0);
     if (from < 0) return;
     if (to !== from) {
-      this.progression.update((p) => {
+      this.edit((p) => {
         const q = [...p];
         q.splice(to, 0, ...q.splice(from, 1));
         return q;
@@ -298,26 +334,26 @@ export class ChordsPageComponent {
 
   add(numeral: string) {
     clearTimeout(this.tapTimer);
-    this.progression.update((p) => [...p, numeral]);
+    this.edit((p) => [...p, numeral]);
   }
 
   remove(i: number) {
     this.stop();
-    this.progression.update((p) => p.filter((_, j) => j !== i));
+    this.edit((p) => p.filter((_, j) => j !== i));
     this.selected.set(-1);
   }
 
   clear() {
     this.stop();
     this.selected.set(-1);
-    this.progression.set([]);
+    this.edit(() => []);
   }
 
   load(p: Preset) {
     this.stop();
-    this.mode.set(p.mode);
+    if (p.mode !== this.mode()) this.guest.set(-1);
     this.selected.set(-1);
-    this.progression.set([...p.numerals]);
+    this.edit(() => [...p.numerals], p.mode);
   }
 
   async copy() {
@@ -370,8 +406,20 @@ export class ChordsPageComponent {
     this.litTimer = setTimeout(() => this.lit.set(null), 450);
   }
 
+  // Plays some chords once without touching the progression.
+  demo(p: string[]) {
+    this.stop();
+    const run = (i: number) => {
+      if (i >= p.length) return;
+      this.hear(p[i]);
+      this.timer = setTimeout(() => run(i + 1), 120000 / this.bpm());
+    };
+    run(0);
+  }
+
   play() {
     if (this.playing() >= 0) return this.stop();
+    this.stop(); // a demo may be running
     const run = (i: number) => {
       const p = this.progression();
       if (!p.length || (i >= p.length && !this.loop())) return this.stop();

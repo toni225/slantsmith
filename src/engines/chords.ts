@@ -116,6 +116,80 @@ export function extend(numeral: string, ext: Extension, mode: Mode): string {
   return numeral + (major7 && ext !== '11' ? 'maj' : '') + ext; // an 11th chord is named plain: C11, not Cmaj11
 }
 
+// --- Building progressions: what a chord does, how to stretch one, how to visit another key ---
+
+export type Role = 'home' | 'away' | 'tension';
+const ROLES: Record<Mode, Record<string, Role>> = {
+  major: { I: 'home', iii: 'home', vi: 'home', ii: 'away', IV: 'away', V: 'tension', vii: 'tension' },
+  minor: { i: 'home', I: 'home', III: 'home', VI: 'away', iv: 'away', ii: 'away', IV: 'away', v: 'tension', V: 'tension', VII: 'tension', '#vii': 'tension' },
+};
+
+// Rest, movement or pull. A dominant 7th the key does not have (E7 in C) pulls to the chord a fifth below it.
+export function roleOf(numeral: string, mode: Mode): Role {
+  const m = NUMERAL.exec(numeral);
+  if (!m) throw new Error(`bad numeral: ${numeral}`);
+  const base = m[1] + m[2];
+  const dominant = m[2] !== m[2].toLowerCase() && /^(7|9|13)$/.test(m[3] ?? '');
+  const known = ROLES[mode][base];
+  // I7 and IV7 are blues colour, not a pull.
+  if (dominant && base !== 'I' && base !== 'IV' && (!known || extend(base, '7', mode) !== base + '7')) return 'tension';
+  return known ?? (m[3]?.startsWith('°') ? 'tension' : 'away');
+}
+
+const semisOf = (numeral: string, mode: Mode) => chordFor(numeral, 0, mode).root;
+
+// The V7 that pulls to a chord: vi -> III7 (E7 before Am in C). Null for a diminished chord, which is no place to land.
+export function dominantOf(numeral: string, mode: Mode): string | null {
+  return /[°ø]/.test(numeral) ? null : numeralAt(semisOf(numeral, mode) + 7, false, mode) + '7';
+}
+
+// Puts one V7 in front of the first chord that can take it. Null when no chord needs one.
+export function addTension(p: string[], mode: Mode): string[] | null {
+  for (let i = 1; i < p.length; i++) {
+    const v = dominantOf(p[i], mode);
+    if (!v || roleOf(p[i], mode) === 'tension' || roleOf(p[i - 1], mode) === 'tension' || p[i - 1] === v || p[i] === p[i - 1]) continue;
+    return [...p.slice(0, i), v, ...p.slice(i)];
+  }
+  return null;
+}
+
+// Plays it twice, the second time ending on V7 so it leads back to the top (or on to the next part).
+export function repeatWithTurn(p: string[], mode: Mode): string[] {
+  const head = p.slice(0, -1);
+  const last = p[p.length - 1];
+  const open = semisOf(last, mode) === 7 ? (mode === 'major' ? 'IV' : 'iv') : last; // already ends on V: save it for the second time
+  return [...head, open, ...head, 'V7'];
+}
+
+const BRIDGES: Record<Mode, string[][]> = {
+  major: [['vi', 'iii', 'IV', 'V7'], ['IV', 'I', 'ii', 'V7']],
+  minor: [['III', 'VII', 'iv', 'V7'], ['VI', 'III', 'iv', 'V7']],
+};
+// Four chords of contrast that start somewhere the progression did not, and end wanting to go home.
+export function addBridge(p: string[], mode: Mode): string[] {
+  return [...p, ...BRIDGES[mode].find((b) => b[0] !== p[0])!];
+}
+
+// Finishes on the home chord: away, tension, home, leaving out what is already there.
+export function endHome(p: string[], mode: Mode): string[] {
+  const last = p[p.length - 1];
+  const [away, home] = mode === 'major' ? ['ii', 'I'] : ['iv', 'i'];
+  if (semisOf(last, mode) === 7) return [...p, home];
+  return [...p, ...(roleOf(last, mode) === 'away' ? [] : [away]), 'V7', home];
+}
+
+// Another key seen from this one: its chords, the ones both keys own, and a trip there and back.
+export function keyMix(semis: number, guest: Mode, mode: Mode): { chords: string[]; shared: string[]; path: string[] } {
+  const at = (d: number) => numeralAt(semis + SCALE[guest][d], DIATONIC[guest][d] === DIATONIC[guest][d].toLowerCase(), mode);
+  const chords = [0, 1, 2, 3, 4, 5, 6].filter((d) => !DIATONIC[guest][d].endsWith('°')).map(at);
+  const shared = chords.filter((n) => DIATONIC[mode].includes(n));
+  const home = DIATONIC[mode][0];
+  // The way in: a chord of both keys that leads to the new V7; with none, the fourth chord of home.
+  const pivot = (guest === 'major' ? [1, 3, 5] : [3, 5, 2]).map(at).find((n) => shared.includes(n) && n !== home) ?? DIATONIC[mode][3];
+  const path = [home, pivot, numeralAt(semis + 7, false, mode) + '7', at(0), at(5), mode === 'major' ? 'ii' : 'iv', 'V7', home];
+  return { chords, shared, path: path.filter((n, i) => n !== path[i - 1]) };
+}
+
 // Frequencies of the chord, its root kept in one octave (C3 = 48) so chords sit together when played in turn.
 export function chordFrequencies(numeral: string, root: number, mode: Mode): number[] {
   const c = chordFor(numeral, root, mode);

@@ -10,7 +10,10 @@ test('every chord type has a shape in every key, and every shape plays the right
     for (const v of vs) {
       const name = `${pc}${q.id} ${v.kind} ${v.frets.join(' ')}`;
       const iv = voicingNotes(v).map((m) => (m - pc + 120) % 12);
-      assert.equal(iv[0], 0, `${name}: lowest note is the root`);
+      const low = v.kind === 'Small, 3rd low' ? q.intervals[1] : v.kind === 'Small, 5th low' ? 7 : 0;
+      assert.equal(iv[0], low, `${name}: lowest note`);
+      for (const n of [1, 2, 3, 4]) assert.ok(new Set(v.frets.filter((_, s) => v.fingers[s] === n)).size <= 1, `${name}: finger ${n} on one fret`);
+      if (v.kind !== 'Open') assert.ok(v.frets.every((f, s) => f < 1 || v.fingers[s] > 0), `${name}: a finger on every fretted string`);
       assert.ok(iv.every((i) => allowed.has(i)), `${name}: only chord notes (${iv})`);
       // The notes that make the chord what it is: everything but the 5th (and the 9th of a 13th, which players drop).
       const must = q.id === '5' ? [7] : q.intervals.slice(1).filter((i) => i !== 7 && !(q.id === '13' && i === 2));
@@ -20,6 +23,14 @@ test('every chord type has a shape in every key, and every shape plays the right
       assert.ok(fretted.length === 0 || Math.max(...fretted) - Math.min(...fretted) <= 4, `${name}: hand span`);
     }
   }
+});
+
+test('plenty of shapes: two or more for every chord, five or more for major and minor', () => {
+  for (let pc = 0; pc < 12; pc++) for (const q of QUALITIES) {
+    const n = voicings(pc, q.id).length;
+    assert.ok(n >= (q.id === '' || q.id === 'm' ? 5 : 2), `${pc}${q.id}: ${n}`);
+  }
+  assert.deepEqual(voicings(2, '').find((v) => v.kind === 'C shape')!.frets, [-1, 5, 4, 2, 3, 2]);
 });
 
 test('known shapes', () => {

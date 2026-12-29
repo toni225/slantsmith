@@ -343,6 +343,10 @@ main {
   font-size: 17px;
 }
 
+.rows + h2 {
+  margin-top: 32px;
+}
+
 
 .rows {
   list-style: none;
@@ -648,6 +652,7 @@ details[open] summary .chevron {
 }
 
 .prog .pill {
+  min-width: 44px;
   height: 44px;
   padding: 0 16px;
   border: 1px solid var(--copper);
@@ -745,6 +750,13 @@ details[open] summary .chevron {
   .piano rect,
   .chevron {
     transition: none;
+  }
+}
+
+@media (max-width: 374.98px) {
+  .transport .tools {
+    gap: 0;
+    margin: 0 -4px;
   }
 }
 

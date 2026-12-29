@@ -45,5 +45,5 @@ test('dictionary: gzipped file unzips, words list meanings by part of speech', (
   assert.equal(dict.browse('h', 9999).page, p1.pages); // clamped
   const page = dict.browse('h', dict.pageOf('heart')).words;
   assert.equal(page.find((w) => w.word === 'heart')?.gloss, heart.meanings[0].definition);
-  assert.ok(dict.random((w) => w.startsWith('q')).startsWith('q'));
+  assert.ok(dict.random((w) => w.startsWith('s')).startsWith('s'));
 });

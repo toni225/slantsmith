@@ -1,5 +1,6 @@
 // Guitar chord shapes for every root and chord type: open shapes where they exist, plus movable
-// E-shape (root on the 6th string) and A-shape (root on the 5th string) forms that slide to any root.
+// forms that slide to any root: E and G shapes (root on the 6th string), A and C shapes (5th), D shapes (4th),
+// and three-string major and minor triads on the thin strings.
 // Strings run low E to high E. A fret of -1 is a string not played; finger 0 is open or not played.
 
 export const TUNING = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4 (MIDI)
@@ -45,6 +46,13 @@ const E_SHAPES: Record<string, Shape> = {
   m7: [[0, 2, 0, 0, 0, 0], [1, 3, 1, 1, 1, 1]],
   sus4: [[0, 2, 2, 2, 0, 0], [1, 2, 3, 4, 1, 1]],
   '7sus4': [[0, 2, 0, 2, 0, 0], [1, 3, 1, 4, 1, 1]],
+  '9': [[0, 2, 0, 1, 0, 2], [1, 3, 1, 2, 1, 4]],
+  maj9: [[0, X, 1, 1, 0, 2], [1, 0, 2, 3, 1, 4]],
+  m9: [[0, 2, 0, 0, 0, 2], [1, 3, 1, 1, 1, 4]],
+  '13': [[0, X, 0, 1, 2, X], [1, 0, 1, 2, 3, 0]],
+  sus2: [[0, 2, 4, 4, 0, 0], [1, 2, 3, 4, 1, 1]],
+  dim: [[0, 1, 2, 0, X, X], [1, 2, 3, 1, 0, 0]],
+  aug: [[0, X, 2, 1, 1, X], [1, 0, 4, 2, 3, 0]],
   dim7: [[0, X, -1, 0, -1, X], [2, 0, 1, 3, 1, 0]],
   m7b5: [[0, X, 0, 0, -1, X], [2, 0, 3, 4, 1, 0]],
 };
@@ -70,6 +78,53 @@ const A_SHAPES: Record<string, Shape> = {
   m7b5: [[X, 0, 1, 0, 1, X], [0, 1, 3, 2, 4, 0]],
   aug: [[X, 0, -1, -2, -2, X], [0, 4, 3, 1, 2, 0]],
 };
+// Root on the 5th string, the rest of the hand behind it.
+const C_SHAPES: Record<string, Shape> = {
+  '': [[X, 0, -1, -3, -2, -3], [0, 4, 3, 1, 2, 1]],
+  m: [[X, 0, -2, -3, -2, X], [0, 4, 2, 1, 3, 0]],
+  '6': [[X, 0, -1, -1, -2, X], [0, 4, 2, 3, 1, 0]],
+  '7': [[X, 0, -1, 0, -2, X], [0, 3, 2, 4, 1, 0]],
+  maj7: [[X, 0, -1, -3, -3, -3], [0, 4, 3, 1, 1, 1]],
+  sus2: [[X, 0, -3, -3, -2, X], [0, 4, 1, 1, 2, 0]],
+  sus4: [[X, 0, 0, -3, -2, X], [0, 3, 4, 1, 2, 0]],
+  add9: [[X, 0, -1, -3, 0, X], [0, 3, 2, 1, 4, 0]],
+};
+// Root on the 6th string, the rest of the hand behind it.
+const G_SHAPES: Record<string, Shape> = {
+  '': [[0, -1, -3, -3, -3, 0], [3, 2, 1, 1, 1, 4]],
+  m: [[0, -2, -3, -3, X, X], [4, 2, 1, 1, 0, 0]],
+  '6': [[0, -1, -3, -3, -3, -3], [4, 3, 1, 1, 1, 1]],
+  '7': [[0, -1, -3, -3, -3, -2], [4, 3, 1, 1, 1, 2]],
+  maj7: [[0, -1, -3, -3, -3, -1], [4, 2, 1, 1, 1, 3]],
+};
+// Root on the 4th string: small, bright, no low strings.
+const D_SHAPES: Record<string, Shape> = {
+  '': [[X, X, 0, 2, 3, 2], [0, 0, 1, 2, 4, 3]],
+  m: [[X, X, 0, 2, 3, 1], [0, 0, 1, 3, 4, 2]],
+  '5': [[X, X, 0, 2, 3, X], [0, 0, 1, 3, 4, 0]],
+  '6': [[X, X, 0, 2, 0, 2], [0, 0, 1, 3, 1, 4]],
+  m6: [[X, X, 0, 2, 0, 1], [0, 0, 1, 3, 1, 2]],
+  '7': [[X, X, 0, 2, 1, 2], [0, 0, 1, 3, 2, 4]],
+  maj7: [[X, X, 0, 2, 2, 2], [0, 0, 1, 3, 3, 3]],
+  m7: [[X, X, 0, 2, 1, 1], [0, 0, 1, 3, 2, 2]],
+  '9': [[X, X, 0, -1, 1, 0], [0, 0, 2, 1, 4, 3]],
+  maj9: [[X, X, 0, -1, 2, 0], [0, 0, 2, 1, 4, 3]],
+  m9: [[X, X, 0, -2, 1, 0], [0, 0, 2, 1, 4, 3]],
+  sus2: [[X, X, 0, 2, 3, 0], [0, 0, 1, 3, 4, 1]],
+  sus4: [[X, X, 0, 2, 3, 3], [0, 0, 1, 2, 3, 4]],
+  '7sus4': [[X, X, 0, 2, 1, 3], [0, 0, 1, 3, 2, 4]],
+  add9: [[X, X, 0, -1, -2, 0], [0, 0, 3, 2, 1, 4]],
+  dim: [[X, X, 0, 1, 3, 1], [0, 0, 1, 2, 4, 3]],
+  dim7: [[X, X, 0, 1, 0, 1], [0, 0, 1, 3, 2, 4]],
+  m7b5: [[X, X, 0, 1, 1, 1], [0, 0, 1, 2, 3, 4]],
+  aug: [[X, X, 0, -1, -1, -2], [0, 0, 4, 2, 3, 1]],
+};
+// Triads on the three thin strings, named by the note at the bottom. Offsets from the root's fret (G, high E, B string).
+const SMALL: Record<string, [root: Shape, third: Shape, fifth: Shape]> = {
+  '': [[[X, X, X, 0, 0, -2], [0, 0, 0, 3, 4, 1]], [[X, X, X, 1, 0, 0], [0, 0, 0, 2, 1, 1]], [[X, X, X, -1, 0, -1], [0, 0, 0, 1, 3, 2]]],
+  m: [[[X, X, X, 0, -1, -2], [0, 0, 0, 3, 2, 1]], [[X, X, X, 0, 0, 0], [0, 0, 0, 1, 1, 1]], [[X, X, X, -1, 0, -2], [0, 0, 0, 2, 3, 1]]],
+};
+const TOP_FRET = 13; // the extra shapes stop where an acoustic guitar gets hard to reach
 // Open shapes, at absolute frets, keyed by chord symbol.
 const OPEN: Record<string, Shape> = {
   C: [[X, 3, 2, 0, 1, 0], [0, 3, 2, 0, 1, 0]],
@@ -106,7 +161,7 @@ const OPEN: Record<string, Shape> = {
   B7: [[X, 2, 1, 2, 0, 2], [0, 2, 1, 3, 0, 4]],
 };
 
-export interface Voicing { kind: 'Open' | 'E shape' | 'A shape'; frets: number[]; fingers: number[]; base: number; barre?: { fret: number; from: number; to: number } }
+export interface Voicing { kind: 'Open' | `${'E' | 'A' | 'C' | 'G' | 'D'} shape` | `Small, ${'root' | '3rd' | '5th'} low`; frets: number[]; fingers: number[]; base: number; barre?: { fret: number; from: number; to: number } }
 
 function make(kind: Voicing['kind'], frets: number[], fingers: number[]): Voicing {
   const played = frets.filter((f) => f > 0);
@@ -119,14 +174,15 @@ function make(kind: Voicing['kind'], frets: number[], fingers: number[]): Voicin
   return { kind, frets, fingers, base, barre };
 }
 
-function movable(shape: Shape | undefined, kind: 'E shape' | 'A shape', rootFret: number): Voicing | undefined {
+function movable(shape: Shape | undefined, kind: Voicing['kind'], rootFret: number): Voicing | undefined {
   if (!shape) return undefined;
   const lowest = Math.min(...shape[0].filter((o): o is number => o !== null));
   const r = rootFret + lowest < 1 ? rootFret + 12 : rootFret; // slide up an octave rather than below the nut
   return make(kind, shape[0].map((o) => (o === null ? -1 : r + o)), shape[1]);
 }
 
-/** Every way this app offers to play a chord: the open shape (if any), then the E and A shapes, lowest first. */
+/** Every way this app offers to play a chord: the open shape (if any), the E and A shapes, then the
+ *  C, G, D and small shapes. Each group runs from the lowest fret up. */
 export function voicings(rootPc: number, quality: string): Voicing[] {
   const out: Voicing[] = [];
   const open = OPEN[NOTE_NAMES[rootPc] + quality];
@@ -136,6 +192,13 @@ export function voicings(rootPc: number, quality: string): Voicing[] {
   for (const v of [e, a].filter((x): x is Voicing => !!x).sort((x, y) => x.base - y.base)) {
     if (!out.some((o) => o.frets.join() === v.frets.join())) out.push(v);
   }
+  const fret = (openPc: number) => (rootPc - openPc + 12) % 12;
+  const [root, third, fifth] = SMALL[quality] ?? [];
+  const more = [
+    movable(C_SHAPES[quality], 'C shape', fret(9)), movable(G_SHAPES[quality], 'G shape', fret(4)), movable(D_SHAPES[quality], 'D shape', fret(2)),
+    movable(root, 'Small, root low', fret(7)), movable(third, 'Small, 3rd low', fret(4)), movable(fifth, 'Small, 5th low', fret(11)),
+  ];
+  out.push(...more.filter((v): v is Voicing => !!v && Math.max(...v.frets) <= TOP_FRET).sort((x, y) => x.base - y.base));
   return out;
 }
 

@@ -325,7 +325,7 @@ details > p {
   }
 }
 
-@media (min-width: 768px) and (min-height: 760px) {
+@media (min-width: 768px) and (min-height: 900px) {
   .page .lamp-card {
     position: sticky;
     top: 16px;
