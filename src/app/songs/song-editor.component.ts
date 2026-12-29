@@ -99,8 +99,12 @@ export class SongEditorComponent {
       const song = this.song();
       if (song) this.storage.saveTake(song.id, song.title, song.sections, null);
     }, AUTO_TAKE_MS);
+    // Closing the tab or switching apps: phones may never come back to run the timer.
+    const hidden = () => { if (document.visibilityState === 'hidden') this.saveNow(); };
+    document.addEventListener('visibilitychange', hidden);
     inject(DestroyRef).onDestroy(() => {
-      clearTimeout(this.saveTimer);
+      document.removeEventListener('visibilitychange', hidden);
+      this.saveNow();
       clearInterval(this.autoTakeTimer);
       clearTimeout(this.meterTimer);
       void this.audio?.close();
@@ -235,12 +239,17 @@ export class SongEditorComponent {
   private scheduleSave() {
     this.status.set('saving');
     clearTimeout(this.saveTimer);
-    this.saveTimer = setTimeout(() => {
-      const song = this.song();
-      if (!song) return;
-      song.updatedAt = Date.now();
-      this.storage.save(song).then(() => this.status.set('saved'));
-    }, AUTOSAVE_MS);
+    this.saveTimer = setTimeout(() => this.saveNow(), AUTOSAVE_MS);
+  }
+
+  // Does the waiting autosave, if there is one.
+  private saveNow() {
+    const song = this.song();
+    if (!this.saveTimer || !song) return;
+    clearTimeout(this.saveTimer);
+    this.saveTimer = undefined;
+    song.updatedAt = Date.now();
+    this.storage.save(song).then(() => { if (!this.saveTimer) this.status.set('saved'); });
   }
 
   setTitle(title: string) {
@@ -310,6 +319,7 @@ export class SongEditorComponent {
     const song = this.song();
     if (!song || !confirm(`Delete "${song.title || 'Untitled song'}" and its takes? This cannot be undone.`)) return;
     clearTimeout(this.saveTimer); // a pending autosave would bring the song back
+    this.saveTimer = undefined;
     await this.storage.remove(song.id);
     await this.router.navigate(['/songs']);
   }
