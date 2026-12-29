@@ -1,10 +1,10 @@
 import { Component, ElementRef, afterNextRender, computed, inject, input } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
-// The pages inside one tab of the main nav: Words (Rhymes, Dictionary, Writing) and Music (Chords, Shapes, Strumming, Lines, Melody, Theory, Ear, Keys).
+// The pages inside one tab of the main nav: Words (Rhymes, Dictionary, Writing) and Music (Learn, Chords, Shapes, Strumming, Lines, Melody, Theory, Ear, Keys).
 const SECTIONS = {
   words: { label: 'Words', pages: [['/rhymes', 'Rhymes'], ['/dictionary', 'Dictionary'], ['/writing', 'Writing']] },
-  music: { label: 'Music', pages: [['/chords', 'Chords'], ['/chords/shapes', 'Shapes'], ['/chords/strumming', 'Strumming'], ['/chords/lines', 'Lines'], ['/chords/melody', 'Melody'], ['/chords/theory', 'Theory'], ['/chords/ear', 'Ear'], ['/chords/keys', 'Keys']] },
+  music: { label: 'Music', pages: [['/chords/learn', 'Learn'], ['/chords', 'Chords'], ['/chords/shapes', 'Shapes'], ['/chords/strumming', 'Strumming'], ['/chords/lines', 'Lines'], ['/chords/melody', 'Melody'], ['/chords/theory', 'Theory'], ['/chords/ear', 'Ear'], ['/chords/keys', 'Keys']] },
 };
 
 @Component({
@@ -13,7 +13,7 @@ const SECTIONS = {
   template: `
     <nav [attr.aria-label]="data().label + ' pages'">
       @for (p of data().pages; track p[0]) {
-        <a [routerLink]="p[0]" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null">{{ p[1] }}</a>
+        <a [routerLink]="p[0]" routerLinkActive="active" [routerLinkActiveOptions]="match" #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null">{{ p[1] }}</a>
       }
     </nav>
   `,
@@ -33,6 +33,7 @@ const SECTIONS = {
       flex: 1 0 auto;
       display: grid;
       place-items: center;
+      min-width: 44px;
       min-height: 44px;
       padding: 0 10px;
       border-radius: 10px;
@@ -45,10 +46,12 @@ const SECTIONS = {
     a.active { background: var(--chiffon); color: var(--mahogany); }
     a:focus-visible { outline: 2px solid var(--chiffon); outline-offset: -2px; }
     @media (hover: hover) and (pointer: fine) { a:not(.active):hover { color: var(--chiffon); } }
-    @media (min-width: 768px) { :host(:not(.in-header)) { padding: 16px 0 0; } nav { display: inline-flex; } a { flex: 0 0 auto; padding: 0 18px; } }
+    @media (min-width: 768px) { :host(:not(.in-header)) { padding: 16px 0 0; } nav { display: inline-flex; max-width: 100%; } a { flex: 0 0 auto; padding: 0 18px; } }
   `,
 })
 export class SectionNavComponent {
+  // The page is current whatever its query says (?lesson=, ?word=).
+  readonly match = { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' } as const;
   readonly section = input.required<'words' | 'music'>();
   readonly data = computed(() => SECTIONS[this.section()]);
 
